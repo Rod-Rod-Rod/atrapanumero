@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#000000">
   <title>Atrapa el número</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
-  <link rel="stylesheet" href="styles.css?v=6">
+  <link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
   <div class="cabinet">
@@ -112,8 +112,16 @@
     </main>
   </div>
 
+  <dialog id="hour-message" aria-labelledby="hour-title">
+    <h2 id="hour-title">3:14</h2>
+    <p>La bola no tenía número. Tenía una hora.</p>
+    <p>Dásela a quien hace contraseñas, como si fuera un dato tuyo.</p>
+    <a href="../contragenerator/#dato" class="main-button">Ir al generador</a>
+    <button id="keep-playing" type="button">Seguir jugando</button>
+  </dialog>
+
   <div id="feedback" role="status"></div>
 
-  <script src="script.js?v=6"></script>
+  <script src="script.js?v=7"></script>
 </body>
 </html>

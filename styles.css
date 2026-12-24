@@ -470,6 +470,64 @@ h1 {
     }
 }
 
+/* Bola sin número y lo que deja cuando se cae todo */
+.white-ball {
+    --surface: linear-gradient(#fff, #cfcfd6);
+    box-shadow: 0 0 18px #ffffffb3;
+}
+
+#hour-message {
+    box-sizing: border-box;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    max-height: none;
+    padding: 20px;
+    background: #000;
+    color: white;
+    border: none;
+    text-align: center;
+}
+
+#hour-message[open] {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+}
+
+#hour-message h2 {
+    margin: 0;
+    font-size: clamp(5rem, 28vw, 13rem);
+    font-family: "Arial Black", Impact, Arial, sans-serif;
+    line-height: 1;
+}
+
+#hour-message p {
+    margin: 0;
+    max-width: 340px;
+    font-size: 1.1rem;
+    line-height: 1.4;
+}
+
+#hour-message .main-button {
+    box-sizing: border-box;
+    margin-top: 12px;
+    text-decoration: none;
+}
+
+#keep-playing {
+    min-height: 48px;
+    padding: 0 16px;
+    background: none;
+    color: white;
+    border: none;
+    font: inherit;
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 /* Aviso al compartir */
 #feedback {
     position: fixed;

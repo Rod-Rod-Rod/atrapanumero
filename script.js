@@ -27,6 +27,7 @@ const statusDisplay = document.getElementById("status");
 const ufo = document.getElementById("ufo");
 const beam = document.getElementById("beam");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
+const hourMessage = document.getElementById("hour-message");
 const feedback = document.getElementById("feedback");
 
 let score = 0;
@@ -39,6 +40,7 @@ let bestScore = Number(readStorage("atrapanumero-record")) || 0;
 let soundOn = readStorage("atrapanumero-sonido") !== "no";
 let audioContext;
 let feedbackTimeout;
+let whiteBallCaught = false;
 
 // localStorage puede estar bloqueado en modo privado
 function readStorage(key) {
@@ -123,6 +125,44 @@ function createBalls() {
     ball.style.setProperty("--x", position.x / width);
     ball.style.setProperty("--y", position.y / height);
   });
+
+  // La bola del anuncio de mi portafolio: solo sale si alguien vino a buscarla
+  if (score >= 3 && !whiteBallCaught && readStorage("circunferencia-paso") >= 1) {
+    const position = findPosition(positions, width, height, ballSize + 4);
+    const ball = document.createElement("button");
+    ball.type = "button";
+    ball.className = "ball white-ball";
+    ball.setAttribute("aria-label", "Bola sin número");
+    ball.style.setProperty("--x", position.x / width);
+    ball.style.setProperty("--y", position.y / height);
+    ball.addEventListener("click", dropEverything);
+    ballsContainer.appendChild(ball);
+    statusDisplay.textContent = "¿Y esa bola?";
+  }
+}
+
+// Al atrapar la bola sin número, todo se cae de la pantalla
+async function dropEverything() {
+  if (!playing) return;
+  playing = false;
+  whiteBallCaught = true;
+  playSound([392, 330, 262, 196, 131]);
+
+  const pieces = [...document.querySelectorAll(".ball, .box, .window")];
+  const falls = reducedMotion.matches ? [] : pieces.map((piece) => piece.animate(
+    { transform: ["none", `translateY(130vh) rotate(${getRandomNumber(-60, 60)}deg)`] },
+    { duration: 900, delay: Math.random() * 700 + (piece.matches(".window") ? 700 : 0), easing: "cubic-bezier(.5,0,.9,.5)", fill: "forwards" }
+  ));
+  document.body.style.overflow = "hidden";
+  await Promise.all(falls.map((fall) => fall.finished));
+
+  if (Number(readStorage("circunferencia-paso")) < 2) writeStorage("circunferencia-paso", 2);
+  document.body.style.overflow = "";
+  hourMessage.showModal();
+  hourMessage.addEventListener("close", () => {
+    falls.forEach((fall) => fall.cancel());
+    startGame();
+  }, { once: true });
 }
 
 // Hacer que el objetivo salte cuando cambia
@@ -297,6 +337,7 @@ function startGame() {
 }
 
 startButton.addEventListener("click", startGame);
+document.getElementById("keep-playing").addEventListener("click", () => hourMessage.close());
 restartButton.addEventListener("click", startGame);
 
 soundButton.addEventListener("click", () => {
