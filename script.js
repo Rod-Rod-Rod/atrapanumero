@@ -30,6 +30,7 @@ const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const hourMessage = document.getElementById("hour-message");
 const cardMessage = document.getElementById("card-message");
 const square = document.getElementById("square");
+const sparkles = document.getElementById("sparkles");
 const feedback = document.getElementById("feedback");
 
 let score = 0;
@@ -166,43 +167,103 @@ async function dropEverything() {
     ballsContainer.innerHTML = "";
     startMessage.hidden = false;
     statusDisplay.textContent = "Algo se movió afuera";
-    startSquare();
+    placeSparkles();
   }, { once: true });
 }
 
-// Cuadrito de 10 x 10 perdido en el espacio: cambia de lugar cada rato
-function startSquare() {
-  if (Number(readStorage("circunferencia-ruta")) < 2 || !square.hidden) return;
-  square.hidden = false;
-  moveSquare();
-  setInterval(moveSquare, 4000);
-}
+// Diez brillos se prenden en orden. El 3, el 1 y el 4 rodean y señalan un botón que no se ve
+const SPARKLE_AMOUNT = 10;
+const POINTING = [1, 3, 4];
+const SPARKLE_STEP = 450;
+const SPARKLE_CYCLE = SPARKLE_AMOUNT * SPARKLE_STEP + 1200;
+let sparkleTimeout;
 
-function moveSquare() {
-  const margin = 24;
-  const boxes = [...document.querySelectorAll(".box, .window")].map((box) => box.getBoundingClientRect());
-  const isFree = (x, y) => boxes.every((box) =>
-    x < box.left - margin || x > box.right + margin || y < box.top - margin || y > box.bottom + margin);
+function placeSparkles() {
+  clearTimeout(sparkleTimeout);
+  sparkles.innerHTML = "";
+  square.hidden = true;
 
-  for (let i = 0; i < 80; i++) {
-    const x = margin + Math.random() * (innerWidth - margin * 2);
-    const y = margin + Math.random() * (innerHeight - margin * 2);
-    if (isFree(x, y)) return placeSquare(x, y);
+  // En celular no sobra espacio afuera: salen arriba del tablero cuando no se está jugando
+  const narrow = innerWidth <= 680;
+  if (narrow && playing) return;
+
+  const area = gameArea.getBoundingClientRect();
+  const zone = narrow
+    ? { left: area.left + 16, top: area.top + 16, width: area.width - 32, height: area.height * 0.32 }
+    : { left: 20, top: 20, width: innerWidth - 40, height: innerHeight - 40 };
+  const boxes = narrow ? [] : [...document.querySelectorAll(".box, .window")].map((box) => box.getBoundingClientRect());
+  const isFree = (x, y, margin) =>
+    x >= zone.left && x <= zone.left + zone.width && y >= zone.top && y <= zone.top + zone.height &&
+    boxes.every((box) => x < box.left - margin || x > box.right + margin || y < box.top - margin || y > box.bottom + margin);
+  const randomPoint = () => ({ x: zone.left + Math.random() * zone.width, y: zone.top + Math.random() * zone.height });
+  const near = narrow ? 48 : 75;
+
+  // Buscar un lugar donde quepan el botón y los tres brillos que lo rodean
+  let center, around;
+  for (let i = 0; i < 400 && !center; i++) {
+    const point = randomPoint();
+    const turn = Math.random() * Math.PI * 2;
+    const points = POINTING.map((_, k) => {
+      const angle = turn + (k * Math.PI * 2) / 3;
+      return { x: point.x + Math.cos(angle) * near, y: point.y + Math.sin(angle) * near };
+    });
+    if (isFree(point.x, point.y, 30) && points.every((p) => isFree(p.x, p.y, 12))) {
+      center = point;
+      around = points;
+    }
   }
 
-  // En celular no sobra espacio: sale sobre el tablero, solo cuando no se está jugando
-  const area = gameArea.getBoundingClientRect();
-  if (playing) placeSquare(-100, -100);
-  else placeSquare(area.left + margin + Math.random() * (area.width - margin * 2), area.top + margin + Math.random() * area.height * 0.2);
+  if (center) {
+    square.style.left = `${center.x}px`;
+    square.style.top = `${center.y}px`;
+    square.hidden = false;
+    const used = [center, ...around];
+    for (let number = 1; number <= SPARKLE_AMOUNT; number++) {
+      const index = POINTING.indexOf(number);
+      let point = around[index];
+      let best = -1;
+      // Los demás, lo más lejos que se pueda de los que ya están
+      for (let i = 0; index < 0 && i < 60; i++) {
+        const option = randomPoint();
+        const distance = Math.min(...used.map((p) => Math.hypot(p.x - option.x, p.y - option.y)));
+        if (isFree(option.x, option.y, 12) && distance > best) {
+          point = option;
+          best = distance;
+        }
+      }
+      used.push(point);
+      const angle = index < 0 ? Math.random() * Math.PI * 2 : Math.atan2(center.y - point.y, center.x - point.x);
+      addSparkle(number, point, angle);
+    }
+  }
+  // Tres vueltas y cambian de lugar
+  sparkleTimeout = setTimeout(placeSparkles, SPARKLE_CYCLE * 3);
 }
 
-function placeSquare(x, y) {
-  square.style.left = `${x}px`;
-  square.style.top = `${y}px`;
+function addSparkle(number, point, angle) {
+  const sparkle = document.createElement("i");
+  sparkle.className = "sparkle";
+  sparkle.dataset.number = number;
+  sparkle.style.left = `${point.x}px`;
+  sparkle.style.top = `${point.y}px`;
+  sparkle.style.rotate = `${angle}rad`;
+  sparkles.appendChild(sparkle);
+
+  const start = ((number - 1) * SPARKLE_STEP) / SPARKLE_CYCLE;
+  const flash = SPARKLE_STEP / SPARKLE_CYCLE;
+  const big = reducedMotion.matches ? "scale(1)" : "scale(1.7)";
+  sparkle.animate([
+    { opacity: 0.3, transform: "scale(1)", offset: 0 },
+    { opacity: 0.3, transform: "scale(1)", offset: start },
+    { opacity: 1, transform: big, offset: start + flash * 0.4 },
+    { opacity: 0.3, transform: "scale(1)", offset: start + flash * 1.6 },
+    { opacity: 0.3, transform: "scale(1)", offset: 1 }
+  ], { duration: SPARKLE_CYCLE, iterations: Infinity });
 }
 
 // Copiar la carta como imagen, para pegarla en el conversor
 async function takeCard() {
+  if (playing) endGame();
   let copied = true;
   try {
     const card = fetch("carta.png").then((response) => response.blob());
@@ -212,8 +273,8 @@ async function takeCard() {
   }
   if (Number(readStorage("circunferencia-ruta")) < 3) writeStorage("circunferencia-ruta", 3);
   document.getElementById("card-text").textContent = copied
-    ? "La carta ya está en tu portapapeles. Está en clave: pégala donde las imágenes se vuelven texto."
-    : "Guarda la carta. Está en clave: llévala a donde las imágenes se vuelven texto.";
+    ? "Te la llevas copiada. No se lee con los ojos."
+    : "Guárdala. No se lee con los ojos.";
   playSound([523, 392, 523]);
   cardMessage.showModal();
 }
@@ -469,6 +530,7 @@ function endGame() {
   playSound(isRecord ? [523, 659, 784, 1047] : [392, 330, 262]);
   statusDisplay.textContent = isRecord ? "¡Nuevo récord!" : "Fin de la misión";
   gameOverMessage.hidden = false;
+  if (square.hidden) placeSparkles();
   if (isRecord && !reducedMotion.matches) {
     addSparks(gameArea.clientWidth / 2, gameArea.clientHeight / 2, 60, gameArea.clientHeight / 2);
   }
@@ -489,6 +551,7 @@ function startGame() {
   createBalls();
 
   playing = true;
+  placeSparkles();
   lastFrame = performance.now();
   requestAnimationFrame(gameLoop);
 }
@@ -556,4 +619,11 @@ function showShareFeedback(message) {
 
 bestScoreDisplay.textContent = bestScore;
 updateSoundButton();
-startSquare();
+// En celular la barra del navegador cambia el alto al deslizar: solo importa el ancho
+let lastWidth = innerWidth;
+addEventListener("resize", () => {
+  if (innerWidth === lastWidth) return;
+  lastWidth = innerWidth;
+  placeSparkles();
+});
+placeSparkles();

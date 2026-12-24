@@ -744,22 +744,32 @@ h1 {
     color: white;
 }
 
-/* 10 x 10 a la vista, un poco más grande para el dedo */
+/* Botón que no se ve: lo rodean tres brillos */
 #square {
     position: fixed;
     z-index: 12;
-    width: 10px;
-    height: 10px;
+    width: 44px;
+    height: 44px;
+    margin: -22px;
     padding: 0;
-    background: #4b4b70;
+    background: none;
     border: none;
-    cursor: pointer;
+    cursor: default;
+    -webkit-tap-highlight-color: transparent;
 }
 
-#square::after {
-    content: "";
-    position: absolute;
-    inset: -12px;
+/* Brillo de cuatro puntas, con una más larga que señala */
+.sparkle {
+    position: fixed;
+    z-index: 11;
+    opacity: 0.3;
+    width: 34px;
+    height: 14px;
+    margin: -7px;
+    background: linear-gradient(90deg, #fff 45%, #b9a2ff);
+    clip-path: polygon(0 50%, 15% 40%, 20% 0, 25% 40%, 100% 50%, 25% 60%, 20% 100%, 15% 60%);
+    transform-origin: 7px 7px;
+    pointer-events: none;
 }
 
 #close-card {
