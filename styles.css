@@ -25,7 +25,7 @@ body {
     background-position: 20px 30px, 90px 120px, 50px 10px;
 }
 
-/* Mesa a la izquierda y tablero a la derecha */
+/* Ventana a la izquierda y tablero a la derecha */
 .cabinet {
     width: 100%;
     max-width: 760px;
@@ -164,24 +164,28 @@ h1 {
     text-align: center;
 }
 
-/* Mesa */
-.table {
+/* Ventana de la nave */
+.window {
     display: flex;
-    gap: 6px;
+    flex-direction: column;
+    gap: 10px;
     min-height: 340px;
     max-height: 720px;
-    padding: 10px;
-    background: linear-gradient(90deg, #6d6d74, #3b3b42 12px, #3b3b42 calc(100% - 12px), #6d6d74);
-    border: 2px solid #8b8b99;
-    border-radius: 14px 14px 4px 4px;
+    padding: 12px;
+    background: linear-gradient(145deg, #a9a9b5, #55555f 30%, #3b3b45 70%, #7d7d88);
+    border-radius: 30px;
 }
 
 #game-area {
     position: relative;
     flex: 1;
-    background: radial-gradient(circle at 50% 50%, #1b3272, #0c1233 75%);
-    border: 3px solid #b02a2a;
-    border-radius: 8px 8px 0 0;
+    background:
+        radial-gradient(ellipse at 15% 25%, #7a2a8f99, transparent 45%),
+        radial-gradient(ellipse at 90% 50%, #0f7c8f80, transparent 45%),
+        radial-gradient(ellipse at 40% 75%, #3a2fa880, transparent 50%),
+        #070920;
+    border: 3px solid #17171f;
+    border-radius: 20px;
     overflow: hidden;
 }
 
@@ -189,80 +193,82 @@ h1 {
     animation: shake 0.3s;
 }
 
-/* Dibujos de la mesa, apagados para que resalten las pelotas */
-.decor-center,
-.decor-top,
-.decor-bottom {
+/* Estrellas que pasan despacio: se mueven justo una repetición */
+.stars {
+    position: absolute;
+    inset: 0 0 -200px;
+    background-image:
+        radial-gradient(circle, #fff 1px, transparent 1.6px),
+        radial-gradient(circle, #9fd8ff 1px, transparent 1.6px),
+        radial-gradient(circle, #ffffff80 1px, transparent 1.6px);
+    background-size: 140px 200px, 190px 200px, 70px 100px;
+    background-position: 30px 40px, 100px 130px, 15px 70px;
+    animation: travel 24s linear infinite;
+}
+
+.moon {
     position: absolute;
     left: 0;
-    width: 100%;
-    opacity: 0.7;
-    pointer-events: none;
-    transition: opacity 0.4s;
-}
-
-.flip .decor-center {
-    opacity: 1;
-    transition: none;
-}
-
-.decor-center {
-    left: 5%;
-    top: 47%;
-    width: 90%;
-    transform: translateY(-50%);
-}
-
-.decor-top {
-    top: 0;
-}
-
-.decor-bottom {
     bottom: 0;
+    width: 100%;
+    height: 17%;
+    opacity: 0.75;
 }
 
-.lamps circle {
-    animation: blink 2s infinite alternate;
+/* Ovni */
+#ufo {
+    position: absolute;
+    top: 4px;
+    left: 50%;
+    width: 84px;
+    margin-left: -42px;
+    z-index: 1;
+    pointer-events: none;
+    transition: left 0.15s ease-out;
 }
 
-.lamps circle:nth-child(even) {
-    animation-delay: -2s;
+#ufo svg {
+    position: relative;
+    display: block;
+    width: 100%;
 }
 
-.flipper {
-    transform-box: view-box;
-    transition: transform 0.08s;
+#beam {
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    opacity: 0;
+    background: linear-gradient(#b6ff7acc, #7be04a33);
+    clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
 }
 
-.flipper.left {
-    transform-origin: 112px 128px;
+#balls {
+    position: absolute;
+    inset: 46px 4px 4px;
 }
 
-.flipper.right {
-    transform-origin: 288px 128px;
-}
-
-.flip .flipper.left {
-    transform: rotate(-35deg);
-}
-
-.flip .flipper.right {
-    transform: rotate(35deg);
-}
-
-/* El tiempo es el carril de lanzamiento */
+/* Tiempo, como energía de la nave */
 #time-bar-container {
-    width: 18px;
+    position: relative;
+    height: 18px;
     background: #0a0a12;
-    border: 2px solid #77777f;
+    border: 2px solid #17171f;
     border-radius: 9px;
     overflow: hidden;
+}
+
+#time-bar-container::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: repeating-linear-gradient(90deg, transparent 0 14px, #0a0a12 14px 17px);
 }
 
 #time-bar {
     height: 100%;
     background: #39e639;
-    transform-origin: bottom;
+    transform-origin: left;
     transition: background 0.3s;
 }
 
@@ -285,9 +291,10 @@ h1 {
     height: var(--size);
     padding: 0;
     background:
-        radial-gradient(circle at 32% 22%, #ffc0a0 0, #f0502a 18%, #cf2310 45%, #86100a 100%) padding-box,
-        linear-gradient(145deg, #f4f4fa, #8d8d9c 45%, #4a4a58 70%, #b5b5c4) border-box;
-    border: 4px solid transparent;
+        radial-gradient(circle at 30% 22%, #ffffffb3, transparent 28%),
+        radial-gradient(circle at 35% 30%, transparent 45%, #000000a6 100%),
+        var(--surface);
+    border: none;
     border-radius: 50%;
     color: white;
     font-family: inherit;
@@ -299,9 +306,9 @@ h1 {
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
     text-shadow: 0 1px 3px #000, 0 0 2px #000;
-    box-shadow: 0 0 14px #ff6a3d73, 0 5px 8px #000000b3;
+    box-shadow: 0 0 14px var(--glow);
     transition: transform 0.15s;
-    animation: appear 0.2s ease-out;
+    animation: floating 4s ease-in-out infinite;
 }
 
 .ball:active {
@@ -312,6 +319,43 @@ h1 {
     filter: grayscale(1);
     opacity: 0.45;
     cursor: default;
+}
+
+.caught {
+    z-index: 3;
+    pointer-events: none;
+    animation: none;
+}
+
+/* Superficies de los planetas */
+.planet-1 {
+    --surface: linear-gradient(15deg, #c2300f 30%, #df5a24 30% 48%, #a82408 48% 66%, #cf4418 66%);
+    --glow: #ff6a3d80;
+}
+
+.planet-2 {
+    --surface: linear-gradient(-20deg, #1c55b8 35%, #2f7fd6 35% 52%, #174a9e 52%);
+    --glow: #4da3ff80;
+}
+
+.planet-3 {
+    --surface: linear-gradient(10deg, #6a35b5 28%, #8a55d6 28% 42%, #5a2a9e 42% 64%, #7a45c6 64%);
+    --glow: #b07cff80;
+}
+
+.planet-4 {
+    --surface: linear-gradient(-12deg, #1b7a45 38%, #2f9c5c 38% 58%, #146036 58%);
+    --glow: #4fe08a80;
+}
+
+.planet-5 {
+    --surface: linear-gradient(20deg, #a8660a 30%, #c98a1e 30% 46%, #935606 46% 68%, #b87812 68%);
+    --glow: #ffc04a80;
+}
+
+.planet-6 {
+    --surface: linear-gradient(-15deg, #a82468 34%, #cc3f88 34% 50%, #8f1a56 50%);
+    --glow: #ff6ab880;
 }
 
 /* Texto que sale al tocar una pelota */
@@ -532,9 +576,15 @@ h1 {
         font-size: 1rem;
     }
 
-    .table {
+    .window {
         grid-row: 2;
-        padding: 6px;
+        padding: 7px;
+        gap: 6px;
+        border-radius: 20px;
+    }
+
+    #game-area {
+        border-radius: 14px;
     }
 
     .ball {
@@ -565,12 +615,12 @@ h1 {
     }
 }
 
-@keyframes appear {
-    from { transform: scale(0); }
+@keyframes floating {
+    50% { translate: 0 -5px; }
 }
 
-@keyframes blink {
-    from { opacity: 0.2; }
+@keyframes travel {
+    to { transform: translateY(-200px); }
 }
 
 @keyframes float-up {
@@ -585,7 +635,7 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
     .ball,
-    .lamps circle,
+    .stars,
     #game-area.wrong {
         animation: none;
     }
