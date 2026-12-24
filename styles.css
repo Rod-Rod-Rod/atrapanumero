@@ -788,13 +788,29 @@ h1 {
     -webkit-tap-highlight-color: transparent;
 }
 
+/* Resplandor de cada brillo */
+.star::before {
+    content: "";
+    grid-area: 1 / 1;
+    width: 70px;
+    height: 70px;
+    margin: -20px;
+    background: radial-gradient(circle, #fff 4%, #bfe4ff99 18%, #8f86ff40 45%, transparent 68%);
+    opacity: 0;
+}
+
 .star i {
+    grid-area: 1 / 1;
     width: var(--size);
     height: var(--size);
     background: #fff;
-    clip-path: polygon(50% 0, 61% 39%, 100% 50%, 61% 61%, 50% 100%, 39% 61%, 0 50%, 39% 39%);
-    opacity: 0.5;
-    animation: glow 3s var(--delay) ease-in-out infinite alternate;
+    clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%);
+    opacity: 0.8;
+    transition: opacity 0.5s;
+}
+
+.dark i {
+    opacity: 0.12;
 }
 
 .star:hover i {
@@ -984,11 +1000,6 @@ h1 {
 
 @keyframes hover {
     50% { translate: 0 3px; rotate: 3deg; }
-}
-
-@keyframes glow {
-    from { opacity: 0.3; }
-    to { opacity: 0.6; }
 }
 
 @keyframes twinkle {

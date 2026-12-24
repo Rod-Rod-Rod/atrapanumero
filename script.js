@@ -175,7 +175,7 @@ async function dropEverything() {
 // Cielo de 30 estrellas fijas, afuera y adentro de la ventana
 const STAR_AMOUNT = 30;
 const FLASH_ORDER = [3, 4, 10];
-const FLASH_TIME = 650;
+const FLASH_TIME = 750;
 const skySeed = Math.random() * 2 ** 32;
 let stars = [];
 let realStar;
@@ -267,7 +267,7 @@ function placeStars() {
     // En pantallas muy chicas caben menos sin encimarse
     if (!best || bestDistance < 32) continue;
     points.push(best);
-    addStar(best, isInner(best.x, best.y) ? innerStars : outerStars, 10 + random() * 7, random());
+    addStar(best, isInner(best.x, best.y) ? innerStars : outerStars, 13 + random() * 7);
   }
 
   const outside = stars.filter((star) => star.parentElement === outerStars);
@@ -275,7 +275,7 @@ function placeStars() {
   realStar = options[Math.floor(random() * options.length)];
 }
 
-function addStar(point, layer, size, delay) {
+function addStar(point, layer, size) {
   const box = layer.getBoundingClientRect();
   const star = document.createElement("button");
   star.type = "button";
@@ -284,7 +284,6 @@ function addStar(point, layer, size, delay) {
   star.style.left = `${((point.x - box.left) / box.width) * 100}%`;
   star.style.top = `${((point.y - box.top) / box.height) * 100}%`;
   star.style.setProperty("--size", `${size}px`);
-  star.style.setProperty("--delay", `${-delay * 6}s`);
   star.appendChild(document.createElement("i"));
   // Todas se sienten como botón, solo una hace algo
   star.addEventListener("click", () => {
@@ -294,23 +293,39 @@ function addStar(point, layer, size, delay) {
   stars.push(star);
 }
 
-// Tandas de diez brillos: el 3, el 4 y el 10 siempre son la misma estrella
-function flashSky() {
-  const others = stars.filter((star) => star !== realStar).sort(() => Math.random() - 0.5);
-  for (let number = 1; number <= 10; number++) {
-    const star = FLASH_ORDER.includes(number) ? realStar : others.pop();
-    if (star) setTimeout(() => flash(star), (number - 1) * FLASH_TIME);
+// Cada tanda empieza igual: el cielo se apaga, brilla todo junto y luego van diez brillos.
+// El 3, el 4 y el 10 siempre son la misma estrella
+const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
+async function flashSky() {
+  while (true) {
+    outerStars.classList.add("dark");
+    innerStars.classList.add("dark");
+    await wait(1400);
+    outerStars.classList.remove("dark");
+    innerStars.classList.remove("dark");
+    stars.forEach((star) => flash(star, 0.6));
+    await wait(1500);
+
+    const others = stars.filter((star) => star !== realStar).sort(() => Math.random() - 0.5);
+    for (let number = 1; number <= 10; number++) {
+      const star = FLASH_ORDER.includes(number) ? realStar : others.pop();
+      if (star) flash(star, 1);
+      await wait(FLASH_TIME);
+    }
+    await wait(1200);
   }
-  setTimeout(flashSky, 10 * FLASH_TIME + 1500);
 }
 
-function flash(star) {
-  const big = reducedMotion.matches ? "scale(1)" : "scale(2.4)";
+function flash(star, power) {
+  const grow = reducedMotion.matches ? 1 : 1 + 1.8 * power;
+  const options = { duration: 700, easing: "ease-out" };
   star.firstChild.animate([
-    { opacity: 0.5, transform: "scale(1)" },
-    { opacity: 1, transform: big, offset: 0.4 },
-    { opacity: 0.5, transform: "scale(1)" }
-  ], { duration: FLASH_TIME * 0.9, easing: "ease-out" });
+    { opacity: 0.8, transform: "scale(1)" },
+    { opacity: 1, transform: `scale(${grow})`, offset: 0.35 },
+    { opacity: 0.8, transform: "scale(1)" }
+  ], options);
+  star.animate([{ opacity: 0 }, { opacity: power, offset: 0.35 }, { opacity: 0 }], { ...options, pseudoElement: "::before" });
 }
 
 // Copiar la carta como imagen, para pegarla en el conversor
