@@ -6,109 +6,232 @@
     display: none !important;
 }
 
-/* Fondo del juego */
+/* Espacio */
 body {
     margin: 0;
-    font-family: Arial, sans-serif;
-    background: linear-gradient(50deg, #754aa7, #001b49) fixed;
-    color: white;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12px;
     min-height: 100vh;
     min-height: 100dvh;
     padding: 12px;
-}
-
-header,
-.game-info,
-#time-bar-container,
-#game-area {
-    width: 100%;
-    max-width: 500px;
-}
-
-/* Título del juego */
-header {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
+    justify-content: center;
+    font-family: Arial, sans-serif;
+    color: white;
+    background-color: #000;
+    background-image:
+        radial-gradient(circle, #fff 1px, transparent 1.5px),
+        radial-gradient(circle, #8f86ff 1px, transparent 1.5px),
+        radial-gradient(circle, #777 1px, transparent 1.5px);
+    background-size: 170px 190px, 230px 210px, 90px 110px;
+    background-position: 20px 30px, 90px 120px, 50px 10px;
+}
+
+/* Mesa a la izquierda y tablero a la derecha */
+.cabinet {
+    width: 100%;
+    max-width: 760px;
+    display: grid;
+    grid-template-columns: 1fr 240px;
+    gap: 20px;
+}
+
+.panel {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: center;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
     gap: 10px;
 }
 
+/* Cajas con marco de metal */
+.box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 10px 8px;
+    background: #000;
+    border: 6px solid;
+    border-color: #b9b9b9 #6b6b6b #5a5a5a #a6a6a6;
+    box-shadow: inset 0 0 0 2px #333;
+}
+
+.art,
+.target-box,
+#status {
+    grid-column: 1 / -1;
+}
+
+.art-drawing {
+    width: 100%;
+}
+
+/* Título del juego */
 h1 {
-    font-size: clamp(1.3rem, 6.5vw, 2.2rem);
-    text-transform: uppercase;
-    letter-spacing: 1px;
-    color: #ffdf00;
-    text-shadow: 0 3px 0 #00000066;
     margin: 0;
+    font-family: "Arial Black", Impact, Arial, sans-serif;
+    font-size: 1.7rem;
+    font-weight: 900;
+    line-height: 1;
+    text-align: center;
+    color: #b9a2ff;
+    text-shadow: 2px 2px 0 #4a2f9c, 3px 3px 0 #2a1766;
+    transform: skew(-8deg, -4deg);
+}
+
+.level-row {
+    width: 100%;
+    margin-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: bold;
+    color: #ff5a4d;
+}
+
+#level {
+    display: inline-block;
+    min-width: 38px;
+    margin-left: 4px;
+    padding: 2px 6px;
+    font-size: 1.5rem;
+    text-align: center;
+    vertical-align: middle;
+    border: 2px solid #7a2020;
 }
 
 #sound-button {
-    flex: none;
     width: 44px;
     height: 44px;
-    font-size: 1.2rem;
-    background: #ffffff26;
-    border: none;
+    font-size: 1.1rem;
+    background: #26263a;
+    border: 2px solid #6b6b6b;
     border-radius: 50%;
     cursor: pointer;
 }
 
-/* Contenedor de información del juego */
-.game-info {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr 1fr 1fr;
-    gap: 8px;
+/* Letras de puntitos */
+.led {
+    font-family: "Courier New", Courier, monospace;
+    font-weight: bold;
+    --led: #b3acff;
+    color: var(--led);
 }
 
-.game-info > div {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: space-between;
-    gap: 4px;
-    padding: 8px 4px;
-    background: #ffffff26;
-    border-radius: 12px;
+.box > span.led {
+    color: transparent;
+    background: radial-gradient(circle, var(--led) 50%, color-mix(in srgb, var(--led) 45%, black) 75%) 0 0 / 3px 3px;
+    -webkit-background-clip: text;
+    background-clip: text;
+}
+
+.box > span.led {
+    font-size: 1.9rem;
+    line-height: 1;
+}
+
+.box > #target-number {
+    --led: #ffdf00;
+    font-size: 4rem;
 }
 
 .label {
-    font-size: 0.75rem;
-    white-space: nowrap;
+    font-size: 0.8rem;
+    color: #c9c9d2;
 }
 
-.game-info > div > span:last-child {
-    font-size: 1.5rem;
-    line-height: 2.2rem;
-    font-weight: bold;
-    font-variant-numeric: tabular-nums;
+#status {
+    min-height: 74px;
+    justify-content: center;
+    font-size: 1.2rem;
+    text-align: center;
 }
 
-.game-info > .target-box {
-    background: #ffdf00;
-    color: #180022;
+/* Mesa */
+.table {
+    display: flex;
+    gap: 6px;
+    min-height: 340px;
+    max-height: 720px;
+    padding: 10px;
+    background: linear-gradient(90deg, #6d6d74, #3b3b42 12px, #3b3b42 calc(100% - 12px), #6d6d74);
+    border: 2px solid #8b8b99;
+    border-radius: 14px 14px 4px 4px;
 }
 
-.game-info > .target-box > #target-number {
-    font-size: 2.2rem;
+#game-area {
+    position: relative;
+    flex: 1;
+    background: radial-gradient(circle at 50% 50%, #1b3272, #0c1233 75%);
+    border: 3px solid #b02a2a;
+    border-radius: 8px 8px 0 0;
+    overflow: hidden;
 }
 
-/* Barra de tiempo */
+#game-area.wrong {
+    animation: shake 0.3s;
+}
+
+/* Dibujos de la mesa, apagados para que resalten las pelotas */
+.decor-center,
+.decor-top,
+.decor-bottom {
+    position: absolute;
+    left: 0;
+    width: 100%;
+    opacity: 0.55;
+    pointer-events: none;
+}
+
+.decor-center {
+    left: 20%;
+    top: 50%;
+    width: 60%;
+    transform: translateY(-50%);
+}
+
+.decor-top {
+    top: 0;
+}
+
+.decor-bottom {
+    bottom: 0;
+}
+
+.flipper {
+    transform-box: view-box;
+    transition: transform 0.08s;
+}
+
+.flipper.left {
+    transform-origin: 112px 128px;
+}
+
+.flipper.right {
+    transform-origin: 288px 128px;
+}
+
+.flip .flipper.left {
+    transform: rotate(-35deg);
+}
+
+.flip .flipper.right {
+    transform: rotate(35deg);
+}
+
+/* El tiempo es el carril de lanzamiento */
 #time-bar-container {
-    height: 16px;
-    background: #ffffff33;
-    border-radius: 10px;
+    width: 18px;
+    background: #0a0a12;
+    border: 2px solid #77777f;
+    border-radius: 9px;
     overflow: hidden;
 }
 
 #time-bar {
     height: 100%;
-    background: #00ff00;
-    border-radius: 10px;
-    transform-origin: left;
+    background: #39e639;
+    transform-origin: bottom;
     transition: background 0.3s;
 }
 
@@ -120,34 +243,19 @@ h1 {
     background: #ff3b30;
 }
 
-/* Contenedor del juego */
-#game-area {
-    position: relative;
-    flex: 1;
-    min-height: 340px;
-    max-height: 560px;
-    background: #0004ff;
-    border: 2px solid #000;
-    border-radius: 15px;
-    overflow: hidden;
-    box-shadow: 0 4px 15px #00000066;
-}
-
-#game-area.wrong {
-    animation: shake 0.3s;
-}
-
 /* Pelotas: --x y --y van de 0 a 1 para que nunca se salgan del área */
 .ball {
-    --size: 50px;
+    --size: 54px;
     position: absolute;
     left: calc((100% - var(--size)) * var(--x));
     top: calc((100% - var(--size)) * var(--y));
     width: var(--size);
     height: var(--size);
     padding: 0;
-    background: linear-gradient(50deg, #e00000, #d94800);
-    border: 2px solid #ffffff4d;
+    background:
+        radial-gradient(circle, #2438b8 0 54%, #fff 56% 60%, transparent 62%),
+        repeating-conic-gradient(#e02020 0 22.5deg, #fff 22.5deg 45deg);
+    border: 1px solid #00000080;
     border-radius: 50%;
     color: white;
     font-family: inherit;
@@ -158,7 +266,7 @@ h1 {
     -webkit-user-select: none;
     -webkit-tap-highlight-color: transparent;
     touch-action: manipulation;
-    box-shadow: 0 3px 8px #00000066;
+    box-shadow: 0 0 0 3px #0c1233, 0 4px 8px 3px #000000b3;
     transition: transform 0.15s;
     animation: appear 0.2s ease-out;
 }
@@ -168,8 +276,8 @@ h1 {
 }
 
 .ball:disabled {
-    background: #3a3a6a;
-    opacity: 0.5;
+    filter: grayscale(1);
+    opacity: 0.45;
     cursor: default;
 }
 
@@ -204,14 +312,15 @@ h1 {
     justify-content: center;
     gap: 14px;
     padding: 20px;
-    background: #180022e6;
+    background: #05050fe0;
     text-align: center;
 }
 
 .message h2 {
     margin: 0;
     font-size: 1.8rem;
-    color: #ffdf00;
+    color: #b9a2ff;
+    text-shadow: 2px 2px 0 #4a2f9c;
 }
 
 .message p {
@@ -309,15 +418,107 @@ h1 {
     transform: translate(-50%, 0);
 }
 
-/* Responsive para móviles */
-@media (max-width: 480px) {
-    .ball {
-        --size: 46px;
-        font-size: 1.15rem;
+/* Responsive para móviles: el tablero pasa arriba */
+@media (max-width: 680px) {
+    body {
+        padding: 8px;
     }
 
-    .label {
+    .cabinet {
+        max-width: 480px;
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        gap: 8px;
+    }
+
+    .panel {
+        grid-column: 1;
+        grid-template-columns: 1.3fr 1fr 1fr;
+        gap: 6px;
+    }
+
+    .box {
+        padding: 5px 6px;
+        border-width: 3px;
+    }
+
+    .art {
+        flex-direction: row;
+        justify-content: space-between;
+    }
+
+    .art-drawing {
+        display: none;
+    }
+
+    h1 {
+        font-size: clamp(0.95rem, 5vw, 1.4rem);
+        transform: skew(-8deg);
+        white-space: nowrap;
+    }
+
+    .level-row {
+        width: auto;
+        margin: 0;
+        gap: 8px;
         font-size: 0.7rem;
+        white-space: nowrap;
+    }
+
+    #level {
+        min-width: 28px;
+        padding: 2px;
+        font-size: 1.2rem;
+    }
+
+    .target-box {
+        grid-column: auto;
+    }
+
+    .box > span.led {
+        font-size: 1.5rem;
+        line-height: 2.2rem;
+    }
+
+    .box > #target-number {
+        font-size: 2.4rem;
+    }
+
+    #status {
+        min-height: 0;
+        font-size: 1rem;
+    }
+
+    .table {
+        grid-row: 2;
+        padding: 6px;
+    }
+
+    .ball {
+        --size: 48px;
+        font-size: 1.15rem;
+    }
+}
+
+@media (max-width: 360px) {
+    .message {
+        gap: 10px;
+        padding: 10px;
+    }
+
+    .message h2 {
+        font-size: 1.4rem;
+    }
+
+    #game-controls {
+        gap: 8px;
+    }
+
+    .main-button,
+    #share-button {
+        min-width: 0;
+        padding: 10px 12px;
+        font-size: 1rem;
     }
 }
 
