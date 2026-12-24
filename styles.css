@@ -233,14 +233,36 @@ h1 {
     width: 100%;
 }
 
-#beam {
+/* Rayo de succión: las franjas suben hacia el ovni */
+.beam {
     position: absolute;
     top: 50%;
-    left: 0;
-    width: 100%;
+    left: -20%;
+    width: 140%;
+    overflow: hidden;
+    clip-path: polygon(36% 0, 64% 0, 100% 100%, 0 100%);
+}
+
+.beam::after {
+    content: "";
+    position: absolute;
+    inset: 0 0 -28px;
+    background: repeating-linear-gradient(transparent 0 16px, #eaffd0b3 22px, transparent 28px);
+    animation: suction 0.5s linear infinite;
+}
+
+/* La luz que siempre tiene encendida */
+#suction {
+    height: 130px;
+    background: linear-gradient(#b6ff7a, #7be04a80);
+    -webkit-mask-image: linear-gradient(#000b, transparent);
+    mask-image: linear-gradient(#000b, transparent);
+}
+
+/* La luz fuerte de cuando atrapa */
+#beam {
     opacity: 0;
-    background: linear-gradient(#b6ff7acc, #7be04a33);
-    clip-path: polygon(35% 0, 65% 0, 100% 100%, 0 100%);
+    background: linear-gradient(#d2ffa0, #7be04a80);
 }
 
 #balls {
@@ -315,10 +337,32 @@ h1 {
     transform: scale(0.92);
 }
 
-.ball:disabled {
-    filter: grayscale(1);
-    opacity: 0.45;
-    cursor: default;
+.ball.destroyed {
+    visibility: hidden;
+}
+
+/* Explosión de un planeta equivocado */
+.explosion,
+.shard {
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+}
+
+.explosion {
+    width: 60px;
+    height: 60px;
+    margin: -30px;
+    background: radial-gradient(circle, #fff 15%, #ffd35a 35%, #ff5a1f 55%, transparent 70%);
+    border-radius: 50%;
+}
+
+.shard {
+    width: 18px;
+    height: 18px;
+    margin: -9px;
+    background: var(--surface);
+    clip-path: polygon(20% 0, 90% 15%, 100% 70%, 45% 100%, 0 60%);
 }
 
 .caught {
@@ -682,6 +726,10 @@ h1 {
     50% { translate: 0 -5px; }
 }
 
+@keyframes suction {
+    to { transform: translateY(-28px); }
+}
+
 @keyframes travel {
     to { transform: translateY(-200px); }
 }
@@ -699,6 +747,7 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
     .ball,
     .stars,
+    .beam::after,
     #game-area.wrong {
         animation: none;
     }
