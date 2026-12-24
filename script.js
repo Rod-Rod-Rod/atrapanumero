@@ -329,8 +329,7 @@ function flash(star, power) {
 }
 
 // Copiar la carta como imagen, para pegarla en el conversor
-async function takeCard() {
-  if (playing) endGame();
+async function copyCard() {
   let copied = true;
   try {
     const card = fetch("carta.png").then((response) => response.blob());
@@ -338,13 +337,21 @@ async function takeCard() {
   } catch (err) {
     copied = false;
   }
-  if (Number(readStorage("circunferencia-ruta")) < 3) writeStorage("circunferencia-ruta", 3);
   document.getElementById("card-text").textContent = copied
-    ? "Te la llevas copiada. No se lee con los ojos."
-    : "Guárdala. No se lee con los ojos.";
+    ? "Ya está en tu portapapeles. No se lee con los ojos."
+    : "Tu navegador no dejó copiarla. Inténtalo otra vez.";
+  document.getElementById("copy-card").hidden = copied;
+}
+
+async function takeCard() {
+  if (playing) endGame();
+  await copyCard();
+  if (Number(readStorage("circunferencia-ruta")) < 3) writeStorage("circunferencia-ruta", 3);
   playSound([523, 392, 523]);
   cardMessage.showModal();
 }
+
+document.getElementById("copy-card").addEventListener("click", copyCard);
 
 // Hacer que el objetivo salte cuando cambia
 function highlightTarget() {
