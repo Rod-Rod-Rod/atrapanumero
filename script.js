@@ -1,254 +1,316 @@
 // script.js
 
+const MAX_TIME = 30;
+const TIME_BONUS = 2.5;
+const TIME_PENALTY = 10;
+const POINTS_PER_LEVEL = 5;
+const MIN_BALLS = 10;
+const MAX_BALLS = 16;
+
 const gameArea = document.getElementById("game-area");
+const ballsContainer = document.getElementById("balls");
 const targetNumberDisplay = document.getElementById("target-number");
 const scoreDisplay = document.getElementById("score");
+const levelDisplay = document.getElementById("level");
+const bestScoreDisplay = document.getElementById("best-score");
 const timeBar = document.getElementById("time-bar");
+const startMessage = document.getElementById("start-message");
 const gameOverMessage = document.getElementById("game-over-message");
 const finalScore = document.getElementById("final-score");
+const recordMessage = document.getElementById("record-message");
+const startButton = document.getElementById("start-button");
 const restartButton = document.getElementById("restart-button");
 const shareButton = document.getElementById("share-button");
-const gameControls = document.getElementById("game-controls");
+const soundButton = document.getElementById("sound-button");
+const feedback = document.getElementById("feedback");
 
 let score = 0;
-let timeLeft = 30;
+let level = 1;
+let timeLeft = MAX_TIME;
 let targetNumber = 0;
-let gameInterval;
+let playing = false;
+let lastFrame = 0;
+let bestScore = Number(readStorage("atrapanumero-record")) || 0;
+let soundOn = readStorage("atrapanumero-sonido") !== "no";
+let audioContext;
+let feedbackTimeout;
+
+// localStorage puede estar bloqueado en modo privado
+function readStorage(key) {
+  try {
+    return localStorage.getItem(key);
+  } catch (err) {
+    return null;
+  }
+}
+
+function writeStorage(key, value) {
+  try {
+    localStorage.setItem(key, value);
+  } catch (err) {
+    // Sin almacenamiento el juego funciona igual, solo no guarda
+  }
+}
 
 // Generar un número aleatorio entre min y max
 function getRandomNumber(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-// Verificar si dos pelotas se superponen
-function checkOverlap(x1, y1, x2, y2, size) {
-  const distance = Math.sqrt((x2 - x1) ** 2 + (y2 - y1) ** 2);
-  return distance < size;
+// Buscar un lugar libre; si no hay, usar el más alejado de las demás pelotas
+function findPosition(positions, width, height, minDistance) {
+  let best;
+  let bestDistance = -1;
+
+  for (let i = 0; i < 200; i++) {
+    const x = Math.random() * width;
+    const y = Math.random() * height;
+    const distance = Math.min(...positions.map((pos) => Math.hypot(x - pos.x, y - pos.y)));
+
+    if (distance >= minDistance) return { x, y };
+    if (distance > bestDistance) {
+      best = { x, y };
+      bestDistance = distance;
+    }
+  }
+
+  return best;
 }
 
 // Crear las pelotas con números aleatorios
 function createBalls() {
-  gameArea.innerHTML = "";
+  ballsContainer.innerHTML = "";
 
-  // Generar números únicos para las pelotas
-  const ballNumbers = [];
-  while (ballNumbers.length < 10) {
-    const num = getRandomNumber(0, 99);
-    if (!ballNumbers.includes(num)) {
-      ballNumbers.push(num);
-    }
+  // Generar números únicos, con más pelotas en cada nivel
+  const amount = Math.min(MIN_BALLS + level - 1, MAX_BALLS);
+  const numbers = new Set();
+  while (numbers.size < amount) {
+    const number = getRandomNumber(0, 99);
+    // No repetir el objetivo anterior
+    if (number !== targetNumber) numbers.add(number);
   }
 
-  // Seleccionar un número objetivo de las pelotas
+  const ballNumbers = [...numbers];
   targetNumber = ballNumbers[getRandomNumber(0, ballNumbers.length - 1)];
   targetNumberDisplay.textContent = targetNumber;
 
-  // Posiciones ocupadas para evitar superposición
-  const positions = [];
-  const ballSize = 50;
-  const maxWidth = gameArea.offsetWidth - ballSize;
-  const maxHeight = gameArea.offsetHeight - ballSize;
-
-  // Crear las pelotas en el área de juego
-  ballNumbers.forEach((number) => {
-    const ball = document.createElement("div");
+  const balls = ballNumbers.map((number) => {
+    const ball = document.createElement("button");
+    ball.type = "button";
     ball.className = "ball";
     ball.textContent = number;
+    ball.addEventListener("click", () => checkBall(ball, number));
+    ballsContainer.appendChild(ball);
+    return ball;
+  });
 
-    // Encontrar una posición que no se superponga
-    let attempts = 0;
-    let x, y;
-    do {
-      x = getRandomNumber(0, maxWidth);
-      y = getRandomNumber(0, maxHeight);
-      attempts++;
-    } while (
-      positions.some(pos => checkOverlap(x, y, pos.x, pos.y, ballSize + 10)) && 
-      attempts < 50
-    );
+  // Usar el tamaño real de la pelota, que cambia en móviles
+  const ballSize = balls[0].offsetWidth;
+  const width = gameArea.clientWidth - ballSize;
+  const height = gameArea.clientHeight - ballSize;
+  const positions = [];
 
-    positions.push({x, y});
-    ball.style.left = `${x}px`;
-    ball.style.top = `${y}px`;
-
-    // Agregar evento al hacer clic en la pelota
-    ball.addEventListener("click", () => {
-      if (number === targetNumber) {
-        score++;
-        scoreDisplay.textContent = score;
-        timeLeft = Math.min(timeLeft + 2.5, 30);
-        createBalls();
-      } else {
-        timeLeft -= 10;
-        if (timeLeft <= 0) {
-          endGame();
-        }
-      }
-    });
-
-    gameArea.appendChild(ball);
+  balls.forEach((ball) => {
+    const position = findPosition(positions, width, height, ballSize + 10);
+    positions.push(position);
+    ball.style.setProperty("--x", position.x / width);
+    ball.style.setProperty("--y", position.y / height);
   });
 }
 
-// Reducir el tiempo y actualizar la barra
+// Revisar si la pelota tocada es la correcta
+function checkBall(ball, number) {
+  if (!playing) return;
+
+  if (number === targetNumber) {
+    score++;
+    timeLeft = Math.min(timeLeft + TIME_BONUS, MAX_TIME);
+    scoreDisplay.textContent = score;
+
+    const newLevel = Math.floor(score / POINTS_PER_LEVEL) + 1;
+    const levelUp = newLevel > level;
+    level = newLevel;
+    levelDisplay.textContent = level;
+
+    showFloatingText(ball, levelUp ? `¡Nivel ${level}!` : `+${TIME_BONUS} s`, "good");
+    playSound(levelUp ? [523, 659, 784] : [660, 880]);
+    createBalls();
+  } else {
+    timeLeft -= TIME_PENALTY;
+    ball.disabled = true;
+    showFloatingText(ball, `−${TIME_PENALTY} s`, "bad");
+    shakeGameArea();
+    playSound([180, 130]);
+  }
+
+  updateTimeBar();
+  if (timeLeft <= 0) endGame();
+}
+
+// Mostrar un texto que sube desde la pelota
+function showFloatingText(ball, message, type) {
+  const text = document.createElement("span");
+  text.className = `floating-text ${type}`;
+  text.textContent = message;
+
+  // Dejar espacio en los bordes para que no se corte
+  const x = ball.offsetLeft + ball.offsetWidth / 2;
+  text.style.left = `${Math.min(Math.max(x, 60), gameArea.clientWidth - 60)}px`;
+  text.style.top = `${Math.max(ball.offsetTop, 70)}px`;
+  text.addEventListener("animationend", () => text.remove());
+  gameArea.appendChild(text);
+}
+
+function shakeGameArea() {
+  gameArea.classList.remove("wrong");
+  void gameArea.offsetWidth; // Reinicia la animación
+  gameArea.classList.add("wrong");
+}
+
+// Tocar las notas una detrás de otra
+function playSound(notes) {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+  if (!soundOn || !AudioContextClass) return;
+
+  audioContext = audioContext || new AudioContextClass();
+  if (audioContext.state === "suspended") audioContext.resume();
+
+  notes.forEach((frequency, i) => {
+    const start = audioContext.currentTime + i * 0.08;
+    const oscillator = audioContext.createOscillator();
+    const volume = audioContext.createGain();
+    oscillator.type = "triangle";
+    oscillator.frequency.value = frequency;
+    volume.gain.setValueAtTime(0.15, start);
+    volume.gain.exponentialRampToValueAtTime(0.001, start + 0.15);
+    oscillator.connect(volume).connect(audioContext.destination);
+    oscillator.start(start);
+    oscillator.stop(start + 0.15);
+  });
+}
+
+function updateSoundButton() {
+  soundButton.textContent = soundOn ? "🔊" : "🔇";
+  soundButton.setAttribute("aria-pressed", soundOn);
+}
+
+// Actualizar la barra de tiempo
 function updateTimeBar() {
-  timeLeft -= 0.1;
-  timeBar.style.width = `${(timeLeft / 30) * 100}%`;
+  const percentage = Math.max(timeLeft / MAX_TIME, 0);
+  timeBar.style.transform = `scaleX(${percentage})`;
+  timeBar.className = percentage <= 0.25 ? "low" : percentage <= 0.5 ? "medium" : "";
+}
+
+// Reducir el tiempo, un poco más rápido en cada nivel
+function gameLoop(now) {
+  if (!playing) return;
+
+  // El límite evita perder tiempo si se cambia de pestaña
+  const seconds = Math.min(Math.max(now - lastFrame, 0) / 1000, 0.25);
+  const speed = Math.min(1 + (level - 1) * 0.1, 2);
+  lastFrame = now;
+  timeLeft -= seconds * speed;
+  updateTimeBar();
 
   if (timeLeft <= 0) {
-    clearInterval(gameInterval);
     endGame();
+  } else {
+    requestAnimationFrame(gameLoop);
   }
 }
 
 // Finalizar el juego
 function endGame() {
-  gameArea.innerHTML = "";
-  gameOverMessage.style.display = "block";
+  playing = false;
+  ballsContainer.innerHTML = "";
   finalScore.textContent = score;
-  gameControls.style.display = "flex";
+
+  const isRecord = score > bestScore;
+  recordMessage.hidden = !isRecord;
+  if (isRecord) {
+    bestScore = score;
+    bestScoreDisplay.textContent = bestScore;
+    writeStorage("atrapanumero-record", bestScore);
+  }
+
+  playSound(isRecord ? [523, 659, 784, 1047] : [392, 330, 262]);
+  gameOverMessage.hidden = false;
 }
 
 // Iniciar el juego
 function startGame() {
   score = 0;
-  timeLeft = 30;
+  level = 1;
+  timeLeft = MAX_TIME;
   scoreDisplay.textContent = score;
-  gameOverMessage.style.display = "none";
-  gameControls.style.display = "none";
+  levelDisplay.textContent = level;
+  startMessage.hidden = true;
+  gameOverMessage.hidden = true;
+  updateTimeBar();
   createBalls();
-  gameInterval = setInterval(updateTimeBar, 100);
+
+  playing = true;
+  lastFrame = performance.now();
+  requestAnimationFrame(gameLoop);
 }
 
-// Función para reiniciar el juego
-restartButton.addEventListener("click", () => {
-  clearInterval(gameInterval);
-  startGame();
+startButton.addEventListener("click", startGame);
+restartButton.addEventListener("click", startGame);
+
+soundButton.addEventListener("click", () => {
+  soundOn = !soundOn;
+  writeStorage("atrapanumero-sonido", soundOn ? "si" : "no");
+  updateSoundButton();
+  playSound([660]);
 });
 
 // Función para compartir el juego con mensaje personalizado
 shareButton.addEventListener("click", () => {
-  const gameUrl = "https://rod-rod-rod.github.io/atrapanumero/"; // Cambia por tu URL real
-  
+  const gameUrl = "https://rod-rod-rod.github.io/atrapanumero/";
+
   // Mensajes personalizados con el puntaje y reto
   const messages = [
     `¡Conseguí ${score} puntos en "Atrapa el Número"! ¿Puedes superarme?`,
     `Mi récord en "Atrapa el Número": ${score} puntos. ¡Te reto a que lo superes!`,
-    `${score} puntos en "Atrapa el Número"! ¿Crees que puedes hacerlo mejor?`,
+    `¡${score} puntos en "Atrapa el Número"! ¿Crees que puedes hacerlo mejor?`,
     `¡Logré ${score} puntos! ¿Tienes la velocidad para superarme en "Atrapa el Número"?`,
     `Desafío completado: ${score} puntos en "Atrapa el Número". ¡Ahora es tu turno!`
   ];
   
-  // Seleccionar un mensaje aleatorio
   const randomMessage = messages[getRandomNumber(0, messages.length - 1)];
-  
-  // Mensaje completo con el link
-  const fullMessage = `${randomMessage}\n\n¡Juega aquí: ${gameUrl}`;
-  
-  // Si el navegador soporta la API de compartir nativa
+  const fullMessage = `${randomMessage}\n\n¡Juega aquí! ${gameUrl}`;
+
   if (navigator.share) {
     navigator.share({
-      title: 'Atrapa el Número - Desafío',
+      title: "Atrapa el Número - Desafío",
       text: randomMessage,
       url: gameUrl
-    }).then(() => {
-      console.log('Contenido compartido exitosamente');
     }).catch((error) => {
-      console.log('Error al compartir:', error);
-      fallbackShare(fullMessage);
+      // AbortError es cuando la persona cierra el menú de compartir
+      if (error.name !== "AbortError") copyMessage(fullMessage);
     });
   } else {
-    // Función de respaldo para navegadores que no soportan la API nativa
-    fallbackShare(fullMessage);
+    copyMessage(fullMessage);
   }
 });
 
-// Función de respaldo para compartir
-function fallbackShare(message) {
-  // Intentar copiar al portapapeles
-  if (navigator.clipboard && navigator.clipboard.writeText) {
-    navigator.clipboard.writeText(message).then(() => {
-      showShareFeedback('¡Mensaje copiado al portapapeles! Pégalo en tus redes sociales para retar a tus amigos.');
-    }).catch(() => {
-      manualCopy(message);
-    });
-  } else {
-    manualCopy(message);
-  }
-}
-
-// Función para copiar manualmente
-function manualCopy(message) {
-  const tempTextArea = document.createElement('textarea');
-  tempTextArea.value = message;
-  tempTextArea.style.position = 'fixed';
-  tempTextArea.style.left = '-9999px';
-  document.body.appendChild(tempTextArea);
-  tempTextArea.focus();
-  tempTextArea.select();
-  
+// Copiar el mensaje si el navegador no puede compartir
+async function copyMessage(message) {
   try {
-    document.execCommand('copy');
-    showShareFeedback('¡Mensaje copiado! Pégalo en tus redes sociales para retar a tus amigos.');
+    await navigator.clipboard.writeText(message);
+    showShareFeedback("¡Mensaje copiado! Pégalo donde quieras para retar a tus amigos.");
   } catch (err) {
-    // Si todo falla, mostrar el mensaje para copiar manualmente
-    prompt('Copia este mensaje y compártelo para retar a tus amigos:', message);
+    prompt("Copia este mensaje y compártelo para retar a tus amigos:", message);
   }
-  
-  document.body.removeChild(tempTextArea);
 }
 
 // Mostrar feedback de compartir
 function showShareFeedback(message) {
-  // Crear elemento de feedback
-  const feedback = document.createElement('div');
-  feedback.style.cssText = `
-    position: fixed;
-    top: 20px;
-    right: 20px;
-    background: #4CAF50;
-    color: white;
-    padding: 15px 20px;
-    border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.3);
-    z-index: 10000;
-    font-family: Arial, sans-serif;
-    font-size: 14px;
-    max-width: 300px;
-    word-wrap: break-word;
-    animation: slideIn 0.3s ease;
-  `;
-  
+  clearTimeout(feedbackTimeout);
   feedback.textContent = message;
-  document.body.appendChild(feedback);
-  
-  // Agregar animación CSS
-  if (!document.querySelector('#feedback-animation')) {
-    const style = document.createElement('style');
-    style.id = 'feedback-animation';
-    style.textContent = `
-      @keyframes slideIn {
-        from { transform: translateX(100%); opacity: 0; }
-        to { transform: translateX(0); opacity: 1; }
-      }
-    `;
-    document.head.appendChild(style);
-  }
-  
-  // Remover después de 4 segundos
-  setTimeout(() => {
-    if (feedback.parentNode) {
-      feedback.style.animation = 'slideIn 0.3s ease reverse';
-      setTimeout(() => {
-        if (feedback.parentNode) {
-          document.body.removeChild(feedback);
-        }
-      }, 300);
-    }
-  }, 4000);
+  feedback.classList.add("visible");
+  feedbackTimeout = setTimeout(() => feedback.classList.remove("visible"), 4000);
 }
 
-// Iniciar el juego al cargar la página
-document.addEventListener('DOMContentLoaded', () => {
-  startGame();
-});
+bestScoreDisplay.textContent = bestScore;
+updateSoundButton();
