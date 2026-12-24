@@ -6,6 +6,7 @@ const TIME_PENALTY = 10;
 const POINTS_PER_LEVEL = 5;
 const MIN_BALLS = 10;
 const MAX_BALLS = 16;
+const PLANET_TYPES = 6;
 
 const gameArea = document.getElementById("game-area");
 const ballsContainer = document.getElementById("balls");
@@ -23,6 +24,9 @@ const restartButton = document.getElementById("restart-button");
 const shareButton = document.getElementById("share-button");
 const soundButton = document.getElementById("sound-button");
 const statusDisplay = document.getElementById("status");
+const ufo = document.getElementById("ufo");
+const beam = document.getElementById("beam");
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const feedback = document.getElementById("feedback");
 
 let score = 0;
@@ -35,7 +39,6 @@ let bestScore = Number(readStorage("atrapanumero-record")) || 0;
 let soundOn = readStorage("atrapanumero-sonido") !== "no";
 let audioContext;
 let feedbackTimeout;
-let flipperTimeout;
 
 // localStorage puede estar bloqueado en modo privado
 function readStorage(key) {
@@ -100,7 +103,8 @@ function createBalls() {
   const balls = ballNumbers.map((number) => {
     const ball = document.createElement("button");
     ball.type = "button";
-    ball.className = "ball";
+    ball.className = `ball planet-${getRandomNumber(1, PLANET_TYPES)}`;
+    ball.style.animationDelay = `${-Math.random() * 4}s`;
     ball.textContent = number;
     ball.addEventListener("click", () => checkBall(ball, number));
     ballsContainer.appendChild(ball);
@@ -109,8 +113,8 @@ function createBalls() {
 
   // Usar el tamaño real de la pelota, que cambia en móviles
   const ballSize = balls[0].offsetWidth;
-  const width = gameArea.clientWidth - ballSize;
-  const height = gameArea.clientHeight - ballSize;
+  const width = ballsContainer.clientWidth - ballSize;
+  const height = ballsContainer.clientHeight - ballSize;
   const positions = [];
 
   balls.forEach((ball) => {
@@ -123,7 +127,7 @@ function createBalls() {
 
 // Hacer que el objetivo salte cuando cambia
 function highlightTarget() {
-  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  if (reducedMotion.matches) return;
   targetNumberDisplay.animate(
     [{ transform: "scale(1.5)" }, { transform: "scale(1)" }],
     { duration: 300, easing: "ease-out" }
@@ -145,8 +149,8 @@ function checkBall(ball, number) {
     levelDisplay.textContent = level;
 
     showFloatingText(ball, levelUp ? `¡Nivel ${level}!` : `+${TIME_BONUS} s`, "good");
-    statusDisplay.textContent = levelUp ? `Subes al nivel ${level}` : "¡Buen golpe!";
-    moveFlippers();
+    statusDisplay.textContent = levelUp ? `Subes al nivel ${level}` : "¡Atrapado!";
+    catchBall(ball);
     playSound(levelUp ? [523, 659, 784] : [660, 880]);
     createBalls();
   } else {
@@ -171,16 +175,30 @@ function showFloatingText(ball, message, type) {
   // Dejar espacio en los bordes para que no se corte
   const x = ball.offsetLeft + ball.offsetWidth / 2;
   text.style.left = `${Math.min(Math.max(x, 60), gameArea.clientWidth - 60)}px`;
-  text.style.top = `${Math.max(ball.offsetTop, 70)}px`;
+  text.style.top = `${ballsContainer.offsetTop + Math.max(ball.offsetTop, 30)}px`;
   text.addEventListener("animationend", () => text.remove());
   gameArea.appendChild(text);
 }
 
-// Mover las paletas de la mesa
-function moveFlippers() {
-  gameArea.classList.add("flip");
-  clearTimeout(flipperTimeout);
-  flipperTimeout = setTimeout(() => gameArea.classList.remove("flip"), 120);
+// El ovni se mueve sobre el planeta y lo sube con el rayo
+function catchBall(ball) {
+  const x = ball.offsetLeft + ball.offsetWidth / 2;
+  const y = ballsContainer.offsetTop + ball.offsetTop;
+  ufo.style.left = `${x}px`;
+  if (reducedMotion.matches) return;
+
+  beam.style.height = `${y + ball.offsetHeight - ufo.offsetHeight / 2}px`;
+  beam.animate([{ opacity: 1 }, { opacity: 0 }], 400);
+
+  const caught = ball.cloneNode(true);
+  caught.className += " caught";
+  caught.style.left = `${ball.offsetLeft}px`;
+  caught.style.top = `${y}px`;
+  gameArea.appendChild(caught);
+  caught.animate(
+    [{ transform: "none" }, { transform: `translateY(${-y}px) scale(0.2)` }],
+    { duration: 350, easing: "ease-in" }
+  ).onfinish = () => caught.remove();
 }
 
 function shakeGameArea() {
@@ -219,7 +237,7 @@ function updateSoundButton() {
 // Actualizar la barra de tiempo
 function updateTimeBar() {
   const percentage = Math.max(timeLeft / MAX_TIME, 0);
-  timeBar.style.transform = `scaleY(${percentage})`;
+  timeBar.style.transform = `scaleX(${percentage})`;
   timeBar.className = percentage <= 0.25 ? "low" : percentage <= 0.5 ? "medium" : "";
 }
 
