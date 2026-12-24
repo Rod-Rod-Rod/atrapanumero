@@ -594,6 +594,11 @@ h1 {
 }
 
 @media (max-width: 360px) {
+    .ball {
+        --size: 42px;
+        font-size: 1.05rem;
+    }
+
     .message {
         gap: 10px;
         padding: 10px;
