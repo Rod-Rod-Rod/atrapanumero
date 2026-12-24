@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#000000">
   <title>Atrapa el número</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
   <div class="cabinet">
@@ -160,16 +160,25 @@
     </main>
   </div>
 
-  <dialog id="hour-message" aria-labelledby="hour-title">
+  <button id="square" type="button" aria-label="Cuadrito" hidden></button>
+
+  <dialog id="hour-message" class="secret" aria-labelledby="hour-title">
     <h2 id="hour-title">3:14</h2>
-    <p>La bola no tenía número. Tenía una hora.</p>
-    <p>Dásela a quien hace contraseñas, como si fuera un dato tuyo.</p>
-    <a href="../contragenerator/#dato" class="main-button">Ir al generador</a>
-    <button id="keep-playing" type="button">Seguir jugando</button>
+    <p>La bola no tenía número. Tenía una hora. Guárdala para después.</p>
+    <p>Al caerse todo, un cuadrito se perdió en el espacio. Es chiquito y no se queda quieto.</p>
+    <button id="look-button" class="main-button" type="button">Buscarlo</button>
+  </dialog>
+
+  <dialog id="card-message" class="secret" aria-label="Encontraste una carta">
+    <img src="carta.png" alt="Carta con una ruleta, un ojo en el centro y filas de cuadros rojos y blancos" width="600" height="840">
+    <p id="card-text"></p>
+    <a href="../ocrgratuito/" class="main-button">Ir al conversor</a>
+    <a href="carta.png" download="carta.png">Guardar imagen</a>
+    <button id="close-card" type="button">Cerrar</button>
   </dialog>
 
   <div id="feedback" role="status"></div>
 
-  <script src="script.js?v=9"></script>
+  <script src="script.js?v=10"></script>
 </body>
 </html>

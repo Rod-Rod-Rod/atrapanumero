@@ -692,7 +692,7 @@ h1 {
     box-shadow: 0 0 18px #ffffffb3;
 }
 
-#hour-message {
+.secret {
     box-sizing: border-box;
     width: 100%;
     max-width: none;
@@ -705,7 +705,7 @@ h1 {
     text-align: center;
 }
 
-#hour-message[open] {
+.secret[open] {
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -713,27 +713,56 @@ h1 {
     gap: 16px;
 }
 
-#hour-message h2 {
+.secret h2 {
     margin: 0;
     font-size: clamp(5rem, 28vw, 13rem);
     font-family: "Arial Black", Impact, Arial, sans-serif;
     line-height: 1;
 }
 
-#hour-message p {
+.secret p {
     margin: 0;
     max-width: 340px;
     font-size: 1.1rem;
     line-height: 1.4;
 }
 
-#hour-message .main-button {
+.secret .main-button {
     box-sizing: border-box;
     margin-top: 12px;
     text-decoration: none;
 }
 
-#keep-playing {
+.secret img {
+    width: auto;
+    max-width: 80%;
+    height: 45vh;
+}
+
+.secret > a:not(.main-button) {
+    padding: 10px;
+    color: white;
+}
+
+/* 10 x 10 a la vista, un poco más grande para el dedo */
+#square {
+    position: fixed;
+    z-index: 12;
+    width: 10px;
+    height: 10px;
+    padding: 0;
+    background: #4b4b70;
+    border: none;
+    cursor: pointer;
+}
+
+#square::after {
+    content: "";
+    position: absolute;
+    inset: -12px;
+}
+
+#close-card {
     min-height: 48px;
     padding: 0 16px;
     background: none;

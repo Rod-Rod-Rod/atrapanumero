@@ -28,6 +28,8 @@ const ufo = document.getElementById("ufo");
 const beam = document.getElementById("beam");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const hourMessage = document.getElementById("hour-message");
+const cardMessage = document.getElementById("card-message");
+const square = document.getElementById("square");
 const feedback = document.getElementById("feedback");
 
 let score = 0;
@@ -127,7 +129,7 @@ function createBalls() {
   });
 
   // La bola del anuncio de mi portafolio: solo sale si alguien vino a buscarla
-  if (score >= 3 && !whiteBallCaught && readStorage("circunferencia-paso") >= 1) {
+  if (score >= 3 && !whiteBallCaught && readStorage("circunferencia-ruta") >= 1) {
     const position = findPosition(positions, width, height, ballSize + 4);
     const ball = document.createElement("button");
     ball.type = "button";
@@ -156,13 +158,64 @@ async function dropEverything() {
   document.body.style.overflow = "hidden";
   await Promise.all(falls.map((fall) => fall.finished));
 
-  if (Number(readStorage("circunferencia-paso")) < 2) writeStorage("circunferencia-paso", 2);
+  if (Number(readStorage("circunferencia-ruta")) < 2) writeStorage("circunferencia-ruta", 2);
   document.body.style.overflow = "";
   hourMessage.showModal();
   hourMessage.addEventListener("close", () => {
     falls.forEach((fall) => fall.cancel());
-    startGame();
+    ballsContainer.innerHTML = "";
+    startMessage.hidden = false;
+    statusDisplay.textContent = "Algo se movió afuera";
+    startSquare();
   }, { once: true });
+}
+
+// Cuadrito de 10 x 10 perdido en el espacio: cambia de lugar cada rato
+function startSquare() {
+  if (Number(readStorage("circunferencia-ruta")) < 2 || !square.hidden) return;
+  square.hidden = false;
+  moveSquare();
+  setInterval(moveSquare, 4000);
+}
+
+function moveSquare() {
+  const margin = 24;
+  const boxes = [...document.querySelectorAll(".box, .window")].map((box) => box.getBoundingClientRect());
+  const isFree = (x, y) => boxes.every((box) =>
+    x < box.left - margin || x > box.right + margin || y < box.top - margin || y > box.bottom + margin);
+
+  for (let i = 0; i < 80; i++) {
+    const x = margin + Math.random() * (innerWidth - margin * 2);
+    const y = margin + Math.random() * (innerHeight - margin * 2);
+    if (isFree(x, y)) return placeSquare(x, y);
+  }
+
+  // En celular no sobra espacio: sale sobre el tablero, solo cuando no se está jugando
+  const area = gameArea.getBoundingClientRect();
+  if (playing) placeSquare(-100, -100);
+  else placeSquare(area.left + margin + Math.random() * (area.width - margin * 2), area.top + margin + Math.random() * area.height * 0.2);
+}
+
+function placeSquare(x, y) {
+  square.style.left = `${x}px`;
+  square.style.top = `${y}px`;
+}
+
+// Copiar la carta como imagen, para pegarla en el conversor
+async function takeCard() {
+  let copied = true;
+  try {
+    const card = fetch("carta.png").then((response) => response.blob());
+    await navigator.clipboard.write([new ClipboardItem({ "image/png": card })]);
+  } catch (err) {
+    copied = false;
+  }
+  if (Number(readStorage("circunferencia-ruta")) < 3) writeStorage("circunferencia-ruta", 3);
+  document.getElementById("card-text").textContent = copied
+    ? "La carta ya está en tu portapapeles. Está en clave: pégala donde las imágenes se vuelven texto."
+    : "Guarda la carta. Está en clave: llévala a donde las imágenes se vuelven texto.";
+  playSound([523, 392, 523]);
+  cardMessage.showModal();
 }
 
 // Hacer que el objetivo salte cuando cambia
@@ -441,7 +494,9 @@ function startGame() {
 }
 
 startButton.addEventListener("click", startGame);
-document.getElementById("keep-playing").addEventListener("click", () => hourMessage.close());
+document.getElementById("look-button").addEventListener("click", () => hourMessage.close());
+document.getElementById("close-card").addEventListener("click", () => cardMessage.close());
+square.addEventListener("click", takeCard);
 restartButton.addEventListener("click", startGame);
 
 soundButton.addEventListener("click", () => {
@@ -501,3 +556,4 @@ function showShareFeedback(message) {
 
 bestScoreDisplay.textContent = bestScore;
 updateSoundButton();
+startSquare();
