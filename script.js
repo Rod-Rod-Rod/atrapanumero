@@ -29,8 +29,10 @@ const beam = document.getElementById("beam");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const hourMessage = document.getElementById("hour-message");
 const cardMessage = document.getElementById("card-message");
-const square = document.getElementById("square");
-const sparkles = document.getElementById("sparkles");
+const outerStars = document.getElementById("outer-stars");
+const innerStars = document.getElementById("inner-stars");
+const space = document.getElementById("space");
+const innerSpace = document.getElementById("inner-space");
 const feedback = document.getElementById("feedback");
 
 let score = 0;
@@ -167,98 +169,148 @@ async function dropEverything() {
     ballsContainer.innerHTML = "";
     startMessage.hidden = false;
     statusDisplay.textContent = "Algo se movió afuera";
-    placeSparkles();
   }, { once: true });
 }
 
-// Diez brillos se prenden en orden. El 3, el 1 y el 4 rodean y señalan un botón que no se ve
-const SPARKLE_AMOUNT = 10;
-const POINTING = [1, 3, 4];
-const SPARKLE_STEP = 450;
-const SPARKLE_CYCLE = SPARKLE_AMOUNT * SPARKLE_STEP + 1200;
-let sparkleTimeout;
+// Cielo de 30 estrellas fijas, afuera y adentro de la ventana
+const STAR_AMOUNT = 30;
+const FLASH_ORDER = [3, 4, 10];
+const FLASH_TIME = 650;
+const skySeed = Math.random() * 2 ** 32;
+let stars = [];
+let realStar;
 
-function placeSparkles() {
-  clearTimeout(sparkleTimeout);
-  sparkles.innerHTML = "";
-  square.hidden = true;
-
-  // En celular no sobra espacio afuera: salen arriba del tablero cuando no se está jugando
-  const narrow = innerWidth <= 680;
-  if (narrow && playing) return;
-
-  const area = gameArea.getBoundingClientRect();
-  const zone = narrow
-    ? { left: area.left + 16, top: area.top + 16, width: area.width - 32, height: area.height * 0.32 }
-    : { left: 20, top: 20, width: innerWidth - 40, height: innerHeight - 40 };
-  const boxes = narrow ? [] : [...document.querySelectorAll(".box, .window")].map((box) => box.getBoundingClientRect());
-  const isFree = (x, y, margin) =>
-    x >= zone.left && x <= zone.left + zone.width && y >= zone.top && y <= zone.top + zone.height &&
-    boxes.every((box) => x < box.left - margin || x > box.right + margin || y < box.top - margin || y > box.bottom + margin);
-  const randomPoint = () => ({ x: zone.left + Math.random() * zone.width, y: zone.top + Math.random() * zone.height });
-  const near = narrow ? 48 : 75;
-
-  // Buscar un lugar donde quepan el botón y los tres brillos que lo rodean
-  let center, around;
-  for (let i = 0; i < 400 && !center; i++) {
-    const point = randomPoint();
-    const turn = Math.random() * Math.PI * 2;
-    const points = POINTING.map((_, k) => {
-      const angle = turn + (k * Math.PI * 2) / 3;
-      return { x: point.x + Math.cos(angle) * near, y: point.y + Math.sin(angle) * near };
-    });
-    if (isFree(point.x, point.y, 30) && points.every((p) => isFree(p.x, p.y, 12))) {
-      center = point;
-      around = points;
-    }
-  }
-
-  if (center) {
-    square.style.left = `${center.x}px`;
-    square.style.top = `${center.y}px`;
-    square.hidden = false;
-    const used = [center, ...around];
-    for (let number = 1; number <= SPARKLE_AMOUNT; number++) {
-      const index = POINTING.indexOf(number);
-      let point = around[index];
-      let best = -1;
-      // Los demás, lo más lejos que se pueda de los que ya están
-      for (let i = 0; index < 0 && i < 60; i++) {
-        const option = randomPoint();
-        const distance = Math.min(...used.map((p) => Math.hypot(p.x - option.x, p.y - option.y)));
-        if (isFree(option.x, option.y, 12) && distance > best) {
-          point = option;
-          best = distance;
-        }
-      }
-      used.push(point);
-      const angle = index < 0 ? Math.random() * Math.PI * 2 : Math.atan2(center.y - point.y, center.x - point.x);
-      addSparkle(number, point, angle);
-    }
-  }
-  // Tres vueltas y cambian de lugar
-  sparkleTimeout = setTimeout(placeSparkles, SPARKLE_CYCLE * 3);
+// Mismo cielo mientras no se recargue, aunque cambie el ancho
+function seededRandom(seed) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
 }
 
-function addSparkle(number, point, angle) {
-  const sparkle = document.createElement("i");
-  sparkle.className = "sparkle";
-  sparkle.dataset.number = number;
-  sparkle.style.left = `${point.x}px`;
-  sparkle.style.top = `${point.y}px`;
-  sparkle.style.rotate = `${angle}rad`;
-  sparkles.appendChild(sparkle);
+// El fondo de la ventana es el mismo de afuera: mismo tamaño y mismo lugar
+function alignSpace() {
+  const sky = space.getBoundingClientRect();
+  const area = gameArea.getBoundingClientRect();
+  innerSpace.style.inset = "auto";
+  innerSpace.style.left = `${sky.left - area.left - gameArea.clientLeft}px`;
+  innerSpace.style.top = `${sky.top - area.top - gameArea.clientTop}px`;
+  innerSpace.style.width = `${sky.width}px`;
+  innerSpace.style.height = `${sky.height}px`;
+}
 
-  const start = ((number - 1) * SPARKLE_STEP) / SPARKLE_CYCLE;
-  const flash = SPARKLE_STEP / SPARKLE_CYCLE;
-  const big = reducedMotion.matches ? "scale(1)" : "scale(1.7)";
-  sparkle.animate([
-    { opacity: 0.3, transform: "scale(1)", offset: 0 },
-    { opacity: 0.3, transform: "scale(1)", offset: start },
-    { opacity: 1, transform: big, offset: start + flash * 0.4 },
-    { opacity: 0.3, transform: "scale(1)", offset: start + flash * 1.6 },
-    { opacity: 0.3, transform: "scale(1)", offset: 1 }
-  ], { duration: SPARKLE_CYCLE, iterations: Infinity });
+// Polvo de estrellas chiquitas, regado al azar
+function paintDust() {
+  const random = seededRandom(skySeed + 1);
+  const scale = Math.min(devicePixelRatio, 2);
+  const width = space.clientWidth;
+  const height = space.clientHeight;
+  const canvas = document.createElement("canvas");
+  canvas.width = width * scale;
+  canvas.height = height * scale;
+  const context = canvas.getContext("2d");
+  context.scale(scale, scale);
+  const colors = ["#fff", "#fff", "#9fd8ff", "#8f86ff", "#999"];
+  for (let i = 0; i < (width * height) / 4000; i++) {
+    context.fillStyle = colors[Math.floor(random() * colors.length)];
+    context.beginPath();
+    context.arc(random() * width, random() * height, 0.5 + random() * 0.8, 0, Math.PI * 2);
+    context.fill();
+  }
+  const image = `url(${canvas.toDataURL()})`;
+  document.querySelectorAll(".dust").forEach((dust) => (dust.style.backgroundImage = image));
+}
+
+function placeStars() {
+  alignSpace();
+  paintDust();
+  const random = seededRandom(skySeed);
+  const sky = outerStars.getBoundingClientRect();
+  const area = gameArea.getBoundingClientRect();
+  const boxes = [...document.querySelectorAll(".box, .window")].map((box) => box.getBoundingClientRect());
+  const isIn = (x, y, box, margin) =>
+    x > box.left - margin && x < box.right + margin && y > box.top - margin && y < box.bottom + margin;
+
+  // Medir los textos de inicio y de fin para no taparlos
+  const texts = [startMessage, gameOverMessage].flatMap((message) => {
+    const wasHidden = message.hidden;
+    message.hidden = false;
+    const rects = [...message.children].map((child) => child.getBoundingClientRect());
+    message.hidden = wasHidden;
+    return rects;
+  });
+  const isInner = (x, y) => isIn(x, y, area, 0);
+  const isFree = (x, y) => isInner(x, y)
+    ? isIn(x, y, area, -16) && y < area.top + area.height * 0.8 && !texts.some((text) => isIn(x, y, text, 18))
+    : !boxes.some((box) => isIn(x, y, box, 18));
+
+  outerStars.innerHTML = "";
+  innerStars.innerHTML = "";
+  stars = [];
+  const points = [];
+  for (let i = 0; i < STAR_AMOUNT; i++) {
+    let best;
+    let bestDistance = -1;
+    // De varias opciones, la que quede más separada de las demás
+    for (let j = 0; j < 60; j++) {
+      const x = sky.left + 18 + random() * (sky.width - 36);
+      const y = sky.top + 18 + random() * (sky.height - 36);
+      if (!isFree(x, y)) continue;
+      const distance = Math.min(1e6, ...points.map((p) => Math.hypot(p.x - x, p.y - y)));
+      if (distance > bestDistance) {
+        best = { x, y };
+        bestDistance = distance;
+      }
+    }
+    // En pantallas muy chicas caben menos sin encimarse
+    if (!best || bestDistance < 32) continue;
+    points.push(best);
+    addStar(best, isInner(best.x, best.y) ? innerStars : outerStars, 10 + random() * 7, random());
+  }
+
+  const outside = stars.filter((star) => star.parentElement === outerStars);
+  const options = outside.length > 5 ? outside : stars;
+  realStar = options[Math.floor(random() * options.length)];
+}
+
+function addStar(point, layer, size, delay) {
+  const box = layer.getBoundingClientRect();
+  const star = document.createElement("button");
+  star.type = "button";
+  star.className = "star";
+  star.setAttribute("aria-label", "Estrella");
+  star.style.left = `${((point.x - box.left) / box.width) * 100}%`;
+  star.style.top = `${((point.y - box.top) / box.height) * 100}%`;
+  star.style.setProperty("--size", `${size}px`);
+  star.style.setProperty("--delay", `${-delay * 6}s`);
+  star.appendChild(document.createElement("i"));
+  // Todas se sienten como botón, solo una hace algo
+  star.addEventListener("click", () => {
+    if (star === realStar) takeCard();
+  });
+  layer.appendChild(star);
+  stars.push(star);
+}
+
+// Tandas de diez brillos: el 3, el 4 y el 10 siempre son la misma estrella
+function flashSky() {
+  const others = stars.filter((star) => star !== realStar).sort(() => Math.random() - 0.5);
+  for (let number = 1; number <= 10; number++) {
+    const star = FLASH_ORDER.includes(number) ? realStar : others.pop();
+    if (star) setTimeout(() => flash(star), (number - 1) * FLASH_TIME);
+  }
+  setTimeout(flashSky, 10 * FLASH_TIME + 1500);
+}
+
+function flash(star) {
+  const big = reducedMotion.matches ? "scale(1)" : "scale(2.4)";
+  star.firstChild.animate([
+    { opacity: 0.5, transform: "scale(1)" },
+    { opacity: 1, transform: big, offset: 0.4 },
+    { opacity: 0.5, transform: "scale(1)" }
+  ], { duration: FLASH_TIME * 0.9, easing: "ease-out" });
 }
 
 // Copiar la carta como imagen, para pegarla en el conversor
@@ -420,7 +472,7 @@ function levelUpEffect() {
 
 // Cada nivel tiene su propio color de espacio
 function updateSpaceColor() {
-  gameArea.style.setProperty("--hue", `${(level - 1) * 50}deg`);
+  document.documentElement.style.setProperty("--hue", `${(level - 1) * 50}deg`);
 }
 
 // El planeta equivocado explota en pedazos
@@ -530,7 +582,6 @@ function endGame() {
   playSound(isRecord ? [523, 659, 784, 1047] : [392, 330, 262]);
   statusDisplay.textContent = isRecord ? "¡Nuevo récord!" : "Fin de la misión";
   gameOverMessage.hidden = false;
-  if (square.hidden) placeSparkles();
   if (isRecord && !reducedMotion.matches) {
     addSparks(gameArea.clientWidth / 2, gameArea.clientHeight / 2, 60, gameArea.clientHeight / 2);
   }
@@ -551,7 +602,6 @@ function startGame() {
   createBalls();
 
   playing = true;
-  placeSparkles();
   lastFrame = performance.now();
   requestAnimationFrame(gameLoop);
 }
@@ -559,7 +609,6 @@ function startGame() {
 startButton.addEventListener("click", startGame);
 document.getElementById("look-button").addEventListener("click", () => hourMessage.close());
 document.getElementById("close-card").addEventListener("click", () => cardMessage.close());
-square.addEventListener("click", takeCard);
 restartButton.addEventListener("click", startGame);
 
 soundButton.addEventListener("click", () => {
@@ -619,11 +668,12 @@ function showShareFeedback(message) {
 
 bestScoreDisplay.textContent = bestScore;
 updateSoundButton();
-// En celular la barra del navegador cambia el alto al deslizar: solo importa el ancho
+// En celular la barra del navegador cambia el alto al deslizar: las estrellas solo se mueven si cambia el ancho
 let lastWidth = innerWidth;
 addEventListener("resize", () => {
-  if (innerWidth === lastWidth) return;
+  if (innerWidth === lastWidth) return alignSpace();
   lastWidth = innerWidth;
-  placeSparkles();
+  placeStars();
 });
-placeSparkles();
+placeStars();
+flashSky();
