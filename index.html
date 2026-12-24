@@ -3,48 +3,64 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Encuentra y toca el número correcto antes de que se acabe el tiempo.">
+  <meta name="theme-color" content="#754aa7">
   <title>Atrapa el número</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <h1>
-    Atrapa el Número
-  </h1>
-  
+  <header>
+    <h1>Atrapa el Número</h1>
+    <button id="sound-button" type="button" aria-label="Sonido" aria-pressed="true">🔊</button>
+  </header>
+
   <div class="game-info">
-    <div>
-      <img src="https://cdn-icons-png.flaticon.com/512/6514/6514970.png" alt="target" class="info-gif">
-      Objetivo: <span id="target-number">0</span>
+    <div class="target-box">
+      <span class="label">🎯 Objetivo</span>
+      <span id="target-number" aria-live="polite">–</span>
     </div>
     <div>
-      <img src="https://opengameart.org/sites/default/files/coins.gif" alt="star" class="info-gif">
-      Puntaje: <span id="score">0</span>
+      <span class="label">🪙 Puntaje</span>
+      <span id="score">0</span>
+    </div>
+    <div>
+      <span class="label">⚡ Nivel</span>
+      <span id="level">1</span>
+    </div>
+    <div>
+      <span class="label">🏆 Récord</span>
+      <span id="best-score">0</span>
     </div>
   </div>
-  
+
   <div id="time-bar-container">
     <div id="time-bar"></div>
   </div>
-  
-  <div id="game-area"></div>
-  
-  <div id="game-over-message">
-    <h2>
-      <img src="https://i.redd.it/ngvajk82v9dc1.gif" alt="game over" class="game-over-gif">
-      ¡Juego Terminado!
-    </h2>
-    <p>Tu puntaje final es <span id="final-score">0</span></p>
-    <div id="game-controls">
-      <button id="restart-button">
-        <img src="https://opengameart.org/sites/default/files/1443321549047.png" alt="restart" class="button-gif">
-        Reiniciar
-      </button>
-      <button id="share-button">
-        <img src="https://img.freepik.com/vector-premium/icono-compartir-use-estilo-1-bit-pixel-art-bueno-su-proyecto_735839-95.jpg" alt="share" class="button-gif">
-        Compartir
-      </button>
-    </div>
-  </div>
+
+  <main id="game-area">
+    <div id="balls"></div>
+
+    <section id="start-message" class="message">
+      <h2>¿Listo?</h2>
+      <p>Busca el número objetivo y tócalo antes de que se acabe el tiempo.</p>
+      <p class="rules"><b class="good">+2.5 s</b> si aciertas <b class="bad">−10 s</b> si fallas</p>
+      <button id="start-button" class="main-button" type="button">Jugar</button>
+    </section>
+
+    <section id="game-over-message" class="message" hidden>
+      <h2>¡Juego Terminado!</h2>
+      <p>Tu puntaje final es</p>
+      <span id="final-score">0</span>
+      <p id="record-message" hidden>🏆 ¡Nuevo récord!</p>
+      <div id="game-controls">
+        <button id="restart-button" class="main-button" type="button">Reiniciar</button>
+        <button id="share-button" type="button">Compartir</button>
+      </div>
+    </section>
+  </main>
+
+  <div id="feedback" role="status"></div>
 
   <script src="script.js"></script>
 </body>
