@@ -106,7 +106,7 @@ function createBalls() {
     const ball = document.createElement("button");
     ball.type = "button";
     ball.className = `ball planet-${getRandomNumber(1, PLANET_TYPES)}`;
-    ball.style.animationDelay = `${-Math.random() * 4}s`;
+    ball.style.setProperty("--delay", `${-Math.random() * 8}s`);
     ball.textContent = number;
     ball.addEventListener("click", () => checkBall(ball, number));
     ballsContainer.appendChild(ball);
@@ -191,6 +191,10 @@ function checkBall(ball, number) {
     showFloatingText(ball, levelUp ? `¡Nivel ${level}!` : `+${TIME_BONUS} s`, "good");
     statusDisplay.textContent = levelUp ? `Subes al nivel ${level}` : "¡Atrapado!";
     catchBall(ball);
+    if (levelUp) {
+      levelUpEffect();
+      updateSpaceColor();
+    }
     playSound(levelUp ? [523, 659, 784] : [660, 880]);
     createBalls();
   } else {
@@ -244,7 +248,65 @@ function catchBall(ball) {
     { transform: "translateX(4px) scale(0.9, 1.15)", offset: 0.22, easing: "ease-in" },
     { transform: `translateY(${end * 0.6}px) scale(0.55, 1.1) rotate(8deg)`, offset: 0.75 },
     { transform: `translateY(${end}px) scale(0.05) rotate(20deg)` }
-  ], 600).onfinish = () => caught.remove();
+  ], 600).onfinish = () => {
+    caught.remove();
+    absorbEffect(ufo.offsetLeft + ufo.offsetWidth / 2);
+  };
+}
+
+// Poner una pieza de efecto que se borra al terminar
+function addPiece(className, x, y, keyframes, duration) {
+  const piece = document.createElement("span");
+  piece.className = `piece ${className}`;
+  piece.style.left = `${x}px`;
+  piece.style.top = `${y}px`;
+  gameArea.appendChild(piece);
+  piece.animate(keyframes, { duration, easing: "ease-out" }).onfinish = () => piece.remove();
+}
+
+// Lanzar chispas de colores en todas direcciones
+function addSparks(x, y, amount, reach) {
+  for (let i = 0; i < amount; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const distance = reach * (0.4 + Math.random() * 0.6);
+    addPiece(`spark planet-${getRandomNumber(1, PLANET_TYPES)}`, x, y, {
+      transform: ["scale(1)", `translate(${Math.cos(angle) * distance}px, ${Math.sin(angle) * distance}px) scale(0.2)`],
+      opacity: [1, 1, 0]
+    }, 500 + Math.random() * 500);
+  }
+}
+
+// El ovni se sacude y brilla al tragarse el planeta
+function absorbEffect(x) {
+  const y = ufo.offsetTop + ufo.offsetHeight / 2;
+  ufo.lastElementChild.animate(
+    { transform: ["scale(1)", "scale(1.3, 0.85)", "scale(0.92, 1.15)", "scale(1)"] },
+    300
+  );
+  addPiece("wave", x, y, { transform: ["scale(0.3)", "scale(2.6)"], opacity: [1, 0] }, 450);
+  addSparks(x, y, 10, 70);
+}
+
+// Salto al hiperespacio cuando se sube de nivel
+function levelUpEffect() {
+  const x = gameArea.clientWidth / 2;
+  const y = gameArea.clientHeight / 2;
+  const banner = document.createElement("span");
+  banner.className = "level-banner";
+  banner.textContent = `NIVEL ${level}`;
+  gameArea.appendChild(banner);
+  banner.animate({
+    transform: ["scale(0.3)", "scale(1)", "scale(1)", "scale(1.8)"],
+    opacity: [0, 0.9, 0.9, 0]
+  }, 1100).onfinish = () => banner.remove();
+
+  if (reducedMotion.matches) return;
+  addPiece("warp", x, y, { transform: ["scale(0.1)", "scale(2.5)"], opacity: [0, 0.9, 0] }, 900);
+}
+
+// Cada nivel tiene su propio color de espacio
+function updateSpaceColor() {
+  gameArea.style.setProperty("--hue", `${(level - 1) * 50}deg`);
 }
 
 // El planeta equivocado explota en pedazos
@@ -258,16 +320,7 @@ function destroyBall(ball) {
   const y = ballsContainer.offsetTop + ball.offsetTop + size / 2;
   const planetType = [...ball.classList].find((name) => name.startsWith("planet-"));
 
-  const addPiece = (className, keyframes, duration) => {
-    const piece = document.createElement("span");
-    piece.className = className;
-    piece.style.left = `${x}px`;
-    piece.style.top = `${y}px`;
-    gameArea.appendChild(piece);
-    piece.animate(keyframes, { duration, easing: "ease-out" }).onfinish = () => piece.remove();
-  };
-
-  addPiece("explosion", { transform: ["scale(0.3)", "scale(2.4)"], opacity: [1, 0] }, 400);
+  addPiece("explosion", x, y, { transform: ["scale(0.3)", "scale(2.4)"], opacity: [1, 0] }, 400);
 
   const amount = 14;
   for (let i = 0; i < amount; i++) {
@@ -276,7 +329,7 @@ function destroyBall(ball) {
     const moveX = Math.cos(angle) * distance;
     const moveY = Math.sin(angle) * distance;
     const scale = 0.6 + Math.random() * 0.8;
-    addPiece(`shard ${planetType}`, {
+    addPiece(`shard ${planetType}`, x, y, {
       transform: [
         `scale(${scale})`,
         `translate(${moveX}px, ${moveY}px) rotate(${getRandomNumber(-360, 360)}deg) scale(${scale * 0.4})`
@@ -324,6 +377,7 @@ function updateTimeBar() {
   const percentage = Math.max(timeLeft / MAX_TIME, 0);
   timeBar.style.transform = `scaleX(${percentage})`;
   timeBar.className = percentage <= 0.25 ? "low" : percentage <= 0.5 ? "medium" : "";
+  gameArea.classList.toggle("danger", percentage > 0 && percentage <= 0.25);
 }
 
 // Reducir el tiempo, un poco más rápido en cada nivel
@@ -347,6 +401,7 @@ function gameLoop(now) {
 // Finalizar el juego
 function endGame() {
   playing = false;
+  gameArea.classList.remove("danger");
   ballsContainer.innerHTML = "";
   finalScore.textContent = score;
 
@@ -361,6 +416,9 @@ function endGame() {
   playSound(isRecord ? [523, 659, 784, 1047] : [392, 330, 262]);
   statusDisplay.textContent = isRecord ? "¡Nuevo récord!" : "Fin de la misión";
   gameOverMessage.hidden = false;
+  if (isRecord && !reducedMotion.matches) {
+    addSparks(gameArea.clientWidth / 2, gameArea.clientHeight / 2, 60, gameArea.clientHeight / 2);
+  }
 }
 
 // Iniciar el juego
@@ -373,6 +431,7 @@ function startGame() {
   startMessage.hidden = true;
   gameOverMessage.hidden = true;
   statusDisplay.textContent = "Busca el objetivo";
+  updateSpaceColor();
   updateTimeBar();
   createBalls();
 
