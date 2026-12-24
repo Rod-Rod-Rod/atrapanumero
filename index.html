@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#000000">
   <title>Atrapa el número</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
-  <link rel="stylesheet" href="styles.css?v=4">
+  <link rel="stylesheet" href="styles.css?v=5">
 </head>
 <body>
   <div class="cabinet">
@@ -49,72 +49,47 @@
       <div id="status" class="box led">Esperando despegue</div>
     </aside>
 
-    <main class="table">
+    <main class="window">
       <div id="game-area">
-        <svg class="decor-center" viewBox="0 0 300 300" aria-hidden="true">
+        <div class="stars"></div>
+        <svg class="moon" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
           <defs>
-            <radialGradient id="planet" cx=".35" cy=".3" r=".8">
-              <stop offset="0" stop-color="#8fe6ff"/>
-              <stop offset=".45" stop-color="#2f7fc4"/>
-              <stop offset="1" stop-color="#1a1f6b"/>
-            </radialGradient>
-            <clipPath id="planet-front"><path d="M0 150H300V300H0z"/></clipPath>
+            <linearGradient id="ground" x2="0" y2="1">
+              <stop offset="0" stop-color="#6a58b8"/>
+              <stop offset="1" stop-color="#1d1650"/>
+            </linearGradient>
           </defs>
-          <g fill="none" stroke="#5a78e0" stroke-width="1.5">
-            <path d="M20 60L52 82 46 108 80 122M280 70L246 92 256 120 226 130M34 250L70 228 66 204M268 246L236 226 242 200"/>
+          <path d="M0 120V62Q200 -14 400 62V120z" fill="url(#ground)"/>
+          <path d="M0 62Q200 -14 400 62" fill="none" stroke="#b9a2ff" stroke-width="2"/>
+          <g fill="#2c2270">
+            <ellipse cx="92" cy="72" rx="30" ry="9"/>
+            <ellipse cx="210" cy="52" rx="20" ry="6"/>
+            <ellipse cx="300" cy="82" rx="38" ry="11"/>
+            <ellipse cx="180" cy="98" rx="26" ry="8"/>
           </g>
-          <g transform="rotate(-18 150 150)">
-            <ellipse cx="150" cy="150" rx="112" ry="28" fill="none" stroke="#b9a2ff" stroke-width="9"/>
-            <circle cx="150" cy="150" r="62" fill="url(#planet)"/>
-            <path d="M92 130q50 16 112 -8M90 162q56 20 118 2M104 190q44 12 88 0" fill="none" stroke="#bfefff" stroke-opacity=".35" stroke-width="6"/>
-            <ellipse cx="150" cy="150" rx="112" ry="28" fill="none" stroke="#b9a2ff" stroke-width="9" clip-path="url(#planet-front)"/>
-          </g>
-          <circle cx="238" cy="52" r="9" fill="#c8641e"/>
-          <circle cx="58" cy="172" r="5" fill="#ffdf00"/>
-          <circle cx="222" cy="262" r="6" fill="#8f86ff"/>
         </svg>
 
-        <svg class="decor-top" viewBox="0 0 400 150" aria-hidden="true">
-          <path d="M8 150V90Q8 8 110 8H290Q392 8 392 90V150" fill="none" stroke="#7a2020" stroke-width="7"/>
-          <path d="M22 150V94Q22 22 112 22H288Q378 22 378 94V150" fill="none" stroke="#8b8b99" stroke-width="3"/>
-          <g fill="#ffdf00">
-            <path d="M60 60l14 4-10 10zM340 60l-14 4 10 10zM194 36h12l-6 12z"/>
-          </g>
-          <g class="lamps" fill="#ffdf00">
-            <circle cx="15" cy="130" r="4"/>
-            <circle cx="15" cy="100" r="4"/>
-            <circle cx="28" cy="58" r="4"/>
-            <circle cx="62" cy="26" r="4"/>
-            <circle cx="110" cy="15" r="4"/>
-            <circle cx="155" cy="15" r="4"/>
-            <circle cx="245" cy="15" r="4"/>
-            <circle cx="290" cy="15" r="4"/>
-            <circle cx="338" cy="26" r="4"/>
-            <circle cx="372" cy="58" r="4"/>
-            <circle cx="385" cy="100" r="4"/>
-            <circle cx="385" cy="130" r="4"/>
-          </g>
-          <path d="M318 84L250 108 282 110 238 136 290 126 268 148 326 112z" fill="#e0561e"/>
-          <circle cx="322" cy="98" r="15" fill="#ffb03a"/>
-          <circle cx="318" cy="94" r="7" fill="#fff0b0"/>
-          <path d="M44 128Q50 70 104 66" fill="none" stroke="#7c5be0" stroke-width="20"/>
-          <path d="M44 128Q50 70 104 66" fill="none" stroke="#c9b8ff" stroke-width="20" stroke-dasharray="4 12"/>
-        </svg>
-
-        <svg class="decor-bottom" viewBox="0 0 400 150" aria-hidden="true">
-          <path d="M70 150L118 118 128 78 156 104 176 52 192 92 200 20 208 92 224 52 244 104 272 78 282 118 330 150z" fill="#6a4bb8"/>
-          <path d="M8 0V84L110 138M392 0V84L290 138" fill="none" stroke="#b02a2a" stroke-width="6"/>
-          <path d="M34 12V62L78 86zM366 12V62L322 86z" fill="#14306e" stroke="#b02a2a" stroke-width="4"/>
-          <path d="M42 36l10 12-6 4 14 18M358 36l-10 12 6 4-14 18" fill="none" stroke="#9fe8ff" stroke-width="2"/>
-          <path class="flipper left" d="M112 128L176 141" stroke="#e8e2d4" stroke-width="13" stroke-linecap="round"/>
-          <path class="flipper right" d="M288 128L224 141" stroke="#e8e2d4" stroke-width="13" stroke-linecap="round"/>
-        </svg>
+        <div id="ufo" aria-hidden="true">
+          <div id="beam"></div>
+          <svg viewBox="90 24 132 62">
+            <path d="M122 58a34 30 0 0 1 68 0z" fill="#8fd3ff" opacity=".7"/>
+            <circle cx="156" cy="46" r="9" fill="#7be04a"/>
+            <circle cx="152" cy="45" r="2.5" fill="#102"/>
+            <circle cx="160" cy="45" r="2.5" fill="#102"/>
+            <ellipse cx="156" cy="66" rx="62" ry="17" fill="#8d8d96"/>
+            <ellipse cx="156" cy="61" rx="54" ry="10" fill="#d4d4de"/>
+            <circle cx="116" cy="70" r="4" fill="#ffdf00"/>
+            <circle cx="142" cy="76" r="4" fill="#ff5a1f"/>
+            <circle cx="170" cy="76" r="4" fill="#ffdf00"/>
+            <circle cx="196" cy="70" r="4" fill="#ff5a1f"/>
+          </svg>
+        </div>
 
         <div id="balls"></div>
 
         <section id="start-message" class="message">
           <h2>¿Listo?</h2>
-          <p>Busca el número objetivo y tócalo antes de que se acabe el tiempo.</p>
+          <p>Toca el planeta con el número que te piden y tu ovni lo atrapa.</p>
           <p class="rules"><b class="good">+2.5 s</b> si aciertas <b class="bad">−10 s</b> si fallas</p>
           <button id="start-button" class="main-button" type="button">Jugar</button>
         </section>
@@ -139,6 +114,6 @@
 
   <div id="feedback" role="status"></div>
 
-  <script src="script.js?v=4"></script>
+  <script src="script.js?v=5"></script>
 </body>
 </html>
