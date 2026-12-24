@@ -1,25 +1,131 @@
+* {
+    box-sizing: border-box;
+}
+
+[hidden] {
+    display: none !important;
+}
+
 /* Fondo del juego */
 body {
     margin: 0;
-    font-family: 'Arial', sans-serif;
-    background: linear-gradient(50deg, #754aa7, #001b49);
+    font-family: Arial, sans-serif;
+    background: linear-gradient(50deg, #754aa7, #001b49) fixed;
     color: white;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: flex-start;
+    gap: 12px;
     min-height: 100vh;
-    padding: 10px;
-    box-sizing: border-box;
+    min-height: 100dvh;
+    padding: 12px;
+}
+
+header,
+.game-info,
+#time-bar-container,
+#game-area {
+    width: 100%;
+    max-width: 500px;
+}
+
+/* Título del juego */
+header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+h1 {
+    font-size: clamp(1.3rem, 6.5vw, 2.2rem);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: #ffdf00;
+    text-shadow: 0 3px 0 #00000066;
+    margin: 0;
+}
+
+#sound-button {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    font-size: 1.2rem;
+    background: #ffffff26;
+    border: none;
+    border-radius: 50%;
+    cursor: pointer;
+}
+
+/* Contenedor de información del juego */
+.game-info {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr 1fr;
+    gap: 8px;
+}
+
+.game-info > div {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    padding: 8px 4px;
+    background: #ffffff26;
+    border-radius: 12px;
+}
+
+.label {
+    font-size: 0.75rem;
+    white-space: nowrap;
+}
+
+.game-info > div > span:last-child {
+    font-size: 1.5rem;
+    line-height: 2.2rem;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+.game-info > .target-box {
+    background: #ffdf00;
+    color: #180022;
+}
+
+.game-info > .target-box > #target-number {
+    font-size: 2.2rem;
+}
+
+/* Barra de tiempo */
+#time-bar-container {
+    height: 16px;
+    background: #ffffff33;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+#time-bar {
+    height: 100%;
+    background: #00ff00;
+    border-radius: 10px;
+    transform-origin: left;
+    transition: background 0.3s;
+}
+
+#time-bar.medium {
+    background: #ffdf00;
+}
+
+#time-bar.low {
+    background: #ff3b30;
 }
 
 /* Contenedor del juego */
 #game-area {
     position: relative;
-    width: 100%;
-    max-width: 500px;
-    height: 500px;
-    margin: 20px 0;
+    flex: 1;
+    min-height: 340px;
+    max-height: 560px;
     background: #0004ff;
     border: 2px solid #000;
     border-radius: 15px;
@@ -27,295 +133,211 @@ body {
     box-shadow: 0 4px 15px #00000066;
 }
 
-/* Título del juego */
-h1 {
-    font-size: 2.75rem;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    color: #ffdf00;
-    text-shadow: 0 2px 4px #000000cc;
-    margin: 10px 0;
-    text-align: center;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
+#game-area.wrong {
+    animation: shake 0.3s;
 }
 
-/* GIFs en el título */
-.title-gif {
-    width: 40px;
-    height: 40px;
-    border-radius: 50%;
-}
-
-/* Contenedor de información del juego */
-.game-info {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    width: 100%;
-    max-width: 500px;
-    margin: 10px 0;
-    flex-wrap: wrap;
-    gap: 10px;
-}
-
-/* Indicadores de tiempo y puntaje */
-#target-number,
-#score {
-    font-size: 1.5rem;
-    padding: 8px 15px;
-    background: rgba(255, 255, 255, 0.2);
-    border-radius: 10px;
-    text-shadow: 0 1px 3px #000000cc;
-    flex: 1;
-    text-align: center;
-    min-width: 75px;
-}
-
-.game-info > div {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    flex: 1;
-}
-
-/* GIFs en la información del juego */
-.info-gif {
-    width: 25px;
-    height: 25px;
-    border-radius: 50%;
-}
-
-/* Barra de tiempo */
-#time-bar-container {
-    width: 100%;
-    max-width: 450px;
-    height: 20px;
-    background: #ffffff33;
-    border-radius: 10px;
-    overflow: hidden;
-    margin: 10px 0;
-}
-
-#time-bar {
-    height: 100%;
-    background: #00ff00;
-    transition: width 0.1s linear;
-}
-
-/* Pelotas */
+/* Pelotas: --x y --y van de 0 a 1 para que nunca se salgan del área */
 .ball {
+    --size: 50px;
     position: absolute;
-    width: 50px;
-    height: 50px;
-    background: linear-gradient(50deg, #ff0000, #ff6822);
+    left: calc((100% - var(--size)) * var(--x));
+    top: calc((100% - var(--size)) * var(--y));
+    width: var(--size);
+    height: var(--size);
+    padding: 0;
+    background: linear-gradient(50deg, #e00000, #d94800);
+    border: 2px solid #ffffff4d;
     border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     color: white;
-    font-size: 1.2rem;
+    font-family: inherit;
+    font-size: 1.25rem;
     font-weight: bold;
     cursor: pointer;
-    transition: all 0.2s ease;
     user-select: none;
     -webkit-user-select: none;
-    -moz-user-select: none;
-    -ms-user-select: none;
-    box-shadow: 0 2px 8px #0000004d;
-    border: 2px solid #ffffff33;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    box-shadow: 0 3px 8px #00000066;
+    transition: transform 0.15s;
+    animation: appear 0.2s ease-out;
 }
 
-.ball:hover,
 .ball:active {
-    transform: scale(1.1);
-    box-shadow: 0 4px 12px #00000066;
+    transform: scale(0.92);
 }
 
-/* Mensaje de fin del juego */
-#game-over-message {
-    display: none;
-    position: fixed;
-    top: 50%;
-    left: 50%;
+.ball:disabled {
+    background: #3a3a6a;
+    opacity: 0.5;
+    cursor: default;
+}
+
+/* Texto que sale al tocar una pelota */
+.floating-text {
+    position: absolute;
     transform: translate(-50%, -50%);
-    background: #180022;
-    color: white;
-    padding: 30px;
-    border-radius: 15px;
-    box-shadow: 0 4px 25px #000000b3;
-    text-align: center;
-    z-index: 1000;
-    max-width: 90%;
-    width: 300px;
+    font-size: 1.3rem;
+    font-weight: bold;
+    text-shadow: 0 2px 3px #000000cc;
+    pointer-events: none;
+    z-index: 5;
+    animation: float-up 0.8s ease-out forwards;
 }
 
-#game-over-message h2 {
-    font-size: 2rem;
-    color: #ffdf00;
-    margin-bottom: 15px;
+.good {
+    color: #5dff5d;
+}
+
+.bad {
+    color: #ff9d94;
+}
+
+/* Mensajes de inicio y de fin del juego */
+.message {
+    position: absolute;
+    inset: 0;
+    z-index: 10;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-
+    gap: 14px;
+    padding: 20px;
+    background: #180022e6;
+    text-align: center;
 }
 
-/* GIF de game over */
-.game-over-gif {
-    width: 35px;
-    height: 35px;
-    border-radius: 50%;
+.message h2 {
+    margin: 0;
+    font-size: 1.8rem;
+    color: #ffdf00;
 }
 
-/* Estilo de los botones de control */
+.message p {
+    margin: 0;
+    max-width: 300px;
+    line-height: 1.4;
+}
+
+.rules b:last-child {
+    margin-left: 12px;
+}
+
+#final-score {
+    font-size: 4rem;
+    line-height: 1;
+    font-weight: bold;
+}
+
+#record-message {
+    color: #ffdf00;
+    font-weight: bold;
+}
+
+/* Botones */
 #game-controls {
-    margin-top: 20px;
-    display: none;
-    gap: 15px;
+    display: flex;
     flex-wrap: wrap;
     justify-content: center;
+    gap: 12px;
 }
 
-#restart-button,
+.main-button,
 #share-button {
+    min-width: 130px;
+    min-height: 48px;
+    padding: 12px 24px;
+    font-family: inherit;
     font-size: 1.1rem;
-    padding: 12px 25px;
-    background: #0e7700;
+    font-weight: bold;
     color: white;
-    border: none;
+    background: #0e7700;
+    border: 2px solid transparent;
     border-radius: 10px;
     cursor: pointer;
-    text-shadow: 0 2px 3px #000000b3;
-    transition: background 0.3s ease;
-    min-width: 130px;
     touch-action: manipulation;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
 }
 
-#restart-button:hover,
-#share-button:hover,
-#restart-button:active,
-#share-button:active {
-    background: #0a7701;
+#share-button {
+    background: transparent;
+    border-color: #ffffff80;
 }
 
-/* GIFs en los botones */
-.button-gif {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
+:focus-visible {
+    outline: 3px solid #ffdf00;
+    outline-offset: 2px;
+}
+
+@media (hover: hover) {
+    .ball:enabled:hover {
+        transform: scale(1.1);
+    }
+
+    .main-button:hover {
+        background: #0b5e00;
+    }
+
+    #share-button:hover,
+    #sound-button:hover {
+        background: #ffffff40;
+    }
+}
+
+/* Aviso al compartir */
+#feedback {
+    position: fixed;
+    left: 50%;
+    bottom: 20px;
+    width: max-content;
+    max-width: calc(100% - 40px);
+    padding: 14px 20px;
+    background: #0e7700;
+    border-radius: 10px;
+    box-shadow: 0 4px 12px #0000004d;
+    text-align: center;
+    z-index: 20;
+    visibility: hidden;
+    opacity: 0;
+    transform: translate(-50%, 20px);
+    transition: all 0.3s;
+}
+
+#feedback.visible {
+    visibility: visible;
+    opacity: 1;
+    transform: translate(-50%, 0);
 }
 
 /* Responsive para móviles */
-@media (max-width: 768px) {
-    h1 {
-        font-size: 1.5rem;
-        flex-direction: column;
-        gap: 5px;
-    }
-    
-    .title-gif {
-        width: 30px;
-        height: 30px;
-    }
-    
-    #game-area {
-        height: 500px;
-        margin: 15px 0;
-    }
-    
+@media (max-width: 480px) {
     .ball {
-        width: 45px;
-        height: 45px;
-        font-size: 1.1rem;
+        --size: 46px;
+        font-size: 1.15rem;
     }
-    
-    #target-number,
-    #score {
-        font-size: 1.2rem;
-        padding: 6px 12px;
-        min-width: 100px;
-    }
-    
-    .game-info {
-        flex-direction: column;
-        gap: 8px;
-    }
-    
-    .info-gif {
-        width: 20px;
-        height: 20px;
-    }
-    
-    #game-over-message {
-        width: 280px;
-        padding: 25px;
-    }
-    
-    #game-over-message h2 {
-        font-size: 1.6rem;
-        flex-direction: column;
-        gap: 5px;
-    }
-    
-    .game-over-gif {
-        width: 28px;
-        height: 28px;
+
+    .label {
+        font-size: 0.7rem;
     }
 }
 
-@media (max-width: 480px) {
-    body {
-        padding: 5px;
-    }
-    
-    h1 {
-        font-size: 1.3rem;
-        margin: 5px 0;
-    }
-    
-    .title-gif {
-        width: 25px;
-        height: 25px;
-    }
-    
-    #game-area {
-        height: 300px;
-        margin: 10px 0;
-    }
-    
-    .ball {
-        width: 40px;
-        height: 40px;
-        font-size: 1rem;
-    }
-    
-    #target-number,
-    #score {
-        font-size: 1rem;
-        padding: 5px 10px;
-    }
-    
-    .info-gif {
-        width: 18px;
-        height: 18px;
-    }
-    
-    #restart-button,
-    #share-button {
-        font-size: 1rem;
-        padding: 10px 20px;
-        min-width: 110px;
-    }
-    
-    .button-gif {
-        width: 16px;
-        height: 16px;
+@keyframes appear {
+    from { transform: scale(0); }
+}
+
+@keyframes float-up {
+    to { transform: translate(-50%, -60px); opacity: 0; }
+}
+
+@keyframes shake {
+    25% { transform: translateX(-8px); }
+    50% { transform: translateX(8px); }
+    75% { transform: translateX(-4px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .ball,
+    #game-area.wrong {
+        animation: none;
     }
 }
