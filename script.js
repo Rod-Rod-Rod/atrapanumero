@@ -22,6 +22,7 @@ const startButton = document.getElementById("start-button");
 const restartButton = document.getElementById("restart-button");
 const shareButton = document.getElementById("share-button");
 const soundButton = document.getElementById("sound-button");
+const statusDisplay = document.getElementById("status");
 const feedback = document.getElementById("feedback");
 
 let score = 0;
@@ -34,6 +35,7 @@ let bestScore = Number(readStorage("atrapanumero-record")) || 0;
 let soundOn = readStorage("atrapanumero-sonido") !== "no";
 let audioContext;
 let feedbackTimeout;
+let flipperTimeout;
 
 // localStorage puede estar bloqueado en modo privado
 function readStorage(key) {
@@ -133,12 +135,15 @@ function checkBall(ball, number) {
     levelDisplay.textContent = level;
 
     showFloatingText(ball, levelUp ? `¡Nivel ${level}!` : `+${TIME_BONUS} s`, "good");
+    statusDisplay.textContent = levelUp ? `Subes al nivel ${level}` : "¡Buen golpe!";
+    moveFlippers();
     playSound(levelUp ? [523, 659, 784] : [660, 880]);
     createBalls();
   } else {
     timeLeft -= TIME_PENALTY;
     ball.disabled = true;
     showFloatingText(ball, `−${TIME_PENALTY} s`, "bad");
+    statusDisplay.textContent = "Número equivocado";
     shakeGameArea();
     playSound([180, 130]);
   }
@@ -159,6 +164,13 @@ function showFloatingText(ball, message, type) {
   text.style.top = `${Math.max(ball.offsetTop, 70)}px`;
   text.addEventListener("animationend", () => text.remove());
   gameArea.appendChild(text);
+}
+
+// Mover las paletas de la mesa
+function moveFlippers() {
+  gameArea.classList.add("flip");
+  clearTimeout(flipperTimeout);
+  flipperTimeout = setTimeout(() => gameArea.classList.remove("flip"), 120);
 }
 
 function shakeGameArea() {
@@ -197,7 +209,7 @@ function updateSoundButton() {
 // Actualizar la barra de tiempo
 function updateTimeBar() {
   const percentage = Math.max(timeLeft / MAX_TIME, 0);
-  timeBar.style.transform = `scaleX(${percentage})`;
+  timeBar.style.transform = `scaleY(${percentage})`;
   timeBar.className = percentage <= 0.25 ? "low" : percentage <= 0.5 ? "medium" : "";
 }
 
@@ -234,6 +246,7 @@ function endGame() {
   }
 
   playSound(isRecord ? [523, 659, 784, 1047] : [392, 330, 262]);
+  statusDisplay.textContent = isRecord ? "¡Nuevo récord!" : "Fin de la misión";
   gameOverMessage.hidden = false;
 }
 
@@ -246,6 +259,7 @@ function startGame() {
   levelDisplay.textContent = level;
   startMessage.hidden = true;
   gameOverMessage.hidden = true;
+  statusDisplay.textContent = "Busca el objetivo";
   updateTimeBar();
   createBalls();
 
