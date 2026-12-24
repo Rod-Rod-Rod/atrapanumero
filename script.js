@@ -195,11 +195,11 @@ function checkBall(ball, number) {
     createBalls();
   } else {
     timeLeft -= TIME_PENALTY;
-    ball.disabled = true;
+    destroyBall(ball);
     showFloatingText(ball, `−${TIME_PENALTY} s`, "bad");
-    statusDisplay.textContent = "Número equivocado";
+    statusDisplay.textContent = "¡Planeta destruido!";
     shakeGameArea();
-    playSound([180, 130]);
+    playSound([140, 95, 60]);
   }
 
   updateTimeBar();
@@ -220,25 +220,70 @@ function showFloatingText(ball, message, type) {
   gameArea.appendChild(text);
 }
 
-// El ovni se mueve sobre el planeta y lo sube con el rayo
+// El ovni se mueve sobre el planeta y lo absorbe con el rayo
 function catchBall(ball) {
   const x = ball.offsetLeft + ball.offsetWidth / 2;
   const y = ballsContainer.offsetTop + ball.offsetTop;
-  ufo.style.left = `${x}px`;
+  ufo.style.left = `${ballsContainer.offsetLeft + x}px`;
   if (reducedMotion.matches) return;
 
   beam.style.height = `${y + ball.offsetHeight - ufo.offsetHeight / 2}px`;
-  beam.animate([{ opacity: 1 }, { opacity: 0 }], 400);
+  beam.animate({ opacity: [0, 1, 1, 0], offset: [0, 0.15, 0.75, 1] }, 650);
 
   const caught = ball.cloneNode(true);
   caught.className += " caught";
-  caught.style.left = `${ball.offsetLeft}px`;
+  caught.style.left = `${ballsContainer.offsetLeft + ball.offsetLeft}px`;
   caught.style.top = `${y}px`;
   gameArea.appendChild(caught);
-  caught.animate(
-    [{ transform: "none" }, { transform: `translateY(${-y}px) scale(0.2)` }],
-    { duration: 350, easing: "ease-in" }
-  ).onfinish = () => caught.remove();
+
+  // Primero tiembla, luego se estira y se encoge hasta entrar al ovni
+  const end = ufo.offsetTop + ufo.offsetHeight / 2 - ball.offsetHeight / 2 - y;
+  caught.animate([
+    { transform: "none" },
+    { transform: "translateX(-4px) scale(1.12, 0.9)", offset: 0.1 },
+    { transform: "translateX(4px) scale(0.9, 1.15)", offset: 0.22, easing: "ease-in" },
+    { transform: `translateY(${end * 0.6}px) scale(0.55, 1.1) rotate(8deg)`, offset: 0.75 },
+    { transform: `translateY(${end}px) scale(0.05) rotate(20deg)` }
+  ], 600).onfinish = () => caught.remove();
+}
+
+// El planeta equivocado explota en pedazos
+function destroyBall(ball) {
+  ball.disabled = true;
+  ball.classList.add("destroyed");
+  if (reducedMotion.matches) return;
+
+  const size = ball.offsetWidth;
+  const x = ballsContainer.offsetLeft + ball.offsetLeft + size / 2;
+  const y = ballsContainer.offsetTop + ball.offsetTop + size / 2;
+  const planetType = [...ball.classList].find((name) => name.startsWith("planet-"));
+
+  const addPiece = (className, keyframes, duration) => {
+    const piece = document.createElement("span");
+    piece.className = className;
+    piece.style.left = `${x}px`;
+    piece.style.top = `${y}px`;
+    gameArea.appendChild(piece);
+    piece.animate(keyframes, { duration, easing: "ease-out" }).onfinish = () => piece.remove();
+  };
+
+  addPiece("explosion", { transform: ["scale(0.3)", "scale(2.4)"], opacity: [1, 0] }, 400);
+
+  const amount = 14;
+  for (let i = 0; i < amount; i++) {
+    const angle = (i / amount) * Math.PI * 2 + Math.random() * 0.4;
+    const distance = size * (0.8 + Math.random() * 1.2);
+    const moveX = Math.cos(angle) * distance;
+    const moveY = Math.sin(angle) * distance;
+    const scale = 0.6 + Math.random() * 0.8;
+    addPiece(`shard ${planetType}`, {
+      transform: [
+        `scale(${scale})`,
+        `translate(${moveX}px, ${moveY}px) rotate(${getRandomNumber(-360, 360)}deg) scale(${scale * 0.4})`
+      ],
+      opacity: [1, 1, 0]
+    }, 500 + Math.random() * 300);
+  }
 }
 
 function shakeGameArea() {
