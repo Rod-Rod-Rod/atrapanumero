@@ -130,9 +130,26 @@ h1 {
     line-height: 1;
 }
 
+/* El objetivo es lo más brillante de la pantalla */
+.target-box {
+    background: radial-gradient(circle, #fff27a, #ffdf00 45%, #f2a900);
+    box-shadow: 0 0 26px #ffdf00b3;
+    overflow: hidden;
+}
+
+.target-box .label {
+    font-size: 1rem;
+    font-weight: bold;
+    text-transform: uppercase;
+    color: #180022;
+}
+
 .box > #target-number {
-    --led: #ffdf00;
-    font-size: 4rem;
+    font-family: "Arial Black", Arial, sans-serif;
+    font-size: 6rem;
+    font-weight: 900;
+    color: #180022;
+    background: none;
 }
 
 .label {
@@ -179,7 +196,7 @@ h1 {
     position: absolute;
     left: 0;
     width: 100%;
-    opacity: 0.55;
+    opacity: 0.7;
     pointer-events: none;
     transition: opacity 0.4s;
 }
@@ -202,6 +219,14 @@ h1 {
 
 .decor-bottom {
     bottom: 0;
+}
+
+.lamps circle {
+    animation: blink 2s infinite alternate;
+}
+
+.lamps circle:nth-child(even) {
+    animation-delay: -2s;
 }
 
 .flipper {
@@ -482,6 +507,13 @@ h1 {
 
     .target-box {
         grid-column: auto;
+        grid-row: 2 / span 2;
+        justify-content: center;
+        gap: 0;
+    }
+
+    .target-box .label {
+        font-size: 0.8rem;
     }
 
     .box > span.led {
@@ -490,10 +522,12 @@ h1 {
     }
 
     .box > #target-number {
-        font-size: 2.4rem;
+        font-size: 3.8rem;
+        line-height: 1;
     }
 
     #status {
+        grid-column: 2 / -1;
         min-height: 0;
         font-size: 1rem;
     }
@@ -535,6 +569,10 @@ h1 {
     from { transform: scale(0); }
 }
 
+@keyframes blink {
+    from { opacity: 0.2; }
+}
+
 @keyframes float-up {
     to { transform: translate(-50%, -60px); opacity: 0; }
 }
@@ -547,6 +585,7 @@ h1 {
 
 @media (prefers-reduced-motion: reduce) {
     .ball,
+    .lamps circle,
     #game-area.wrong {
         animation: none;
     }

@@ -95,6 +95,7 @@ function createBalls() {
   const ballNumbers = [...numbers];
   targetNumber = ballNumbers[getRandomNumber(0, ballNumbers.length - 1)];
   targetNumberDisplay.textContent = targetNumber;
+  highlightTarget();
 
   const balls = ballNumbers.map((number) => {
     const ball = document.createElement("button");
@@ -118,6 +119,15 @@ function createBalls() {
     ball.style.setProperty("--x", position.x / width);
     ball.style.setProperty("--y", position.y / height);
   });
+}
+
+// Hacer que el objetivo salte cuando cambia
+function highlightTarget() {
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  targetNumberDisplay.animate(
+    [{ transform: "scale(1.5)" }, { transform: "scale(1)" }],
+    { duration: 300, easing: "ease-out" }
+  );
 }
 
 // Revisar si la pelota tocada es la correcta
