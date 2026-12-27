@@ -15,6 +15,7 @@ body {
     padding: 12px;
     display: flex;
     justify-content: center;
+    align-items: center;
     font-family: Arial, sans-serif;
     color: white;
     background: #070920;
@@ -23,10 +24,10 @@ body {
 /* Ventana a la izquierda y tablero a la derecha */
 .cabinet {
     width: 100%;
-    max-width: 760px;
+    max-width: 960px;
     display: grid;
-    grid-template-columns: 1fr 240px;
-    gap: 20px;
+    grid-template-columns: 1fr 280px;
+    gap: 24px;
 }
 
 .panel {
@@ -58,7 +59,18 @@ body {
 }
 
 .art-drawing {
-    width: 100%;
+    width: calc(100% + 16px);
+    margin: -10px -8px 8px;
+}
+
+.art-ufo {
+    animation: hover 2.6s ease-in-out infinite;
+    transform-box: fill-box;
+    transform-origin: center;
+}
+
+.art-catch {
+    animation: floating 1.8s ease-in-out infinite;
 }
 
 /* Título del juego */
@@ -164,8 +176,7 @@ h1 {
     display: flex;
     flex-direction: column;
     gap: 10px;
-    min-height: 340px;
-    max-height: 720px;
+    height: clamp(340px, 100dvh - 40px, 940px);
     padding: 12px;
     background: linear-gradient(145deg, #a9a9b5, #55555f 30%, #3b3b45 70%, #7d7d88);
     border-radius: 30px;
@@ -195,6 +206,11 @@ h1 {
 
 #space {
     z-index: -1;
+}
+
+/* Adentro, el mismo fondo pero limpio y más oscuro */
+#inner-space {
+    opacity: 0.55;
 }
 
 /* Nebulosa: cambia de color en cada nivel */
@@ -320,6 +336,40 @@ h1 {
     z-index: 1;
     pointer-events: none;
     transition: left 0.15s ease-out;
+}
+
+/* Con combo el ovni crece y brilla más */
+#game-area[data-combo="2"] #ufo {
+    width: 98px;
+    margin-left: -49px;
+}
+
+#game-area[data-combo="3"] #ufo {
+    width: 112px;
+    margin-left: -56px;
+}
+
+#game-area[data-combo="2"] #ufo svg {
+    filter: drop-shadow(0 0 10px #ffdf00);
+}
+
+#game-area[data-combo="3"] #ufo svg {
+    filter: drop-shadow(0 0 12px #ff4f9a) drop-shadow(0 0 22px #ff4f9a);
+}
+
+/* Reloj congelado */
+#game-area.frozen::after {
+    animation: none;
+    opacity: 0.6;
+    box-shadow: inset 0 0 60px 12px #8fe6ff;
+}
+
+#game-area.frozen ~ #time-bar-container #time-bar {
+    background: #8fe6ff;
+}
+
+.cold {
+    color: #b8f2ff;
 }
 
 #ufo svg {
@@ -592,6 +642,7 @@ h1 {
 
 /* Texto que sale al tocar una pelota */
 .floating-text {
+    white-space: nowrap;
     position: absolute;
     transform: translate(-50%, -50%);
     font-size: 1.3rem;
@@ -713,6 +764,112 @@ h1 {
 }
 
 /* Bola sin número y lo que deja cuando se cae todo */
+/* Planetas especiales */
+.special {
+    font-size: 1.5rem;
+}
+
+.gold {
+    --surface: linear-gradient(#fff3a8, #ffcf2e 40%, #e89a00);
+    --glow: #ffdf00;
+}
+
+.ice {
+    --surface: linear-gradient(#fff, #a8ecff 45%, #4fb8e8);
+    --glow: #a8f0ff;
+}
+
+.gold,
+.ice {
+    box-shadow: 0 0 26px 6px var(--glow);
+}
+
+.hole {
+    z-index: 3;
+    box-shadow: 0 0 24px 8px #a040ff99;
+    animation:
+        wander 5s ease-in-out infinite,
+        appear 0.3s ease-out backwards;
+}
+
+.hole::before {
+    background: conic-gradient(#ff8a1f, #7a1fd0, #ffdf9a, #c02fa0, #ff8a1f);
+    box-shadow: none;
+    animation: whirl 1.2s linear infinite;
+}
+
+.hole::after {
+    inset: 20%;
+    border-radius: 50%;
+    background: #000;
+    box-shadow: 0 0 8px 3px #000;
+}
+
+/* Franja de cielo abajo cuando a los lados no caben estrellas */
+@media (max-width: 1100px) {
+    body {
+        padding-bottom: 92px;
+    }
+
+    .window {
+        height: clamp(340px, 100dvh - 112px, 940px);
+    }
+}
+
+/* Pantallas bajitas: el tablero se aprieta para que quepa todo */
+@media (min-width: 681px) and (max-height: 720px) {
+    .cabinet .art-drawing {
+        height: 125px;
+    }
+
+    .cabinet #target-number {
+        font-size: 3.8rem;
+    }
+
+    .cabinet #status {
+        min-height: 48px;
+    }
+
+    .panel {
+        gap: 6px;
+    }
+}
+
+/* Combo */
+.score-box {
+    position: relative;
+}
+
+#combo {
+    position: absolute;
+    top: -14px;
+    right: -10px;
+    z-index: 2;
+    padding: 4px 9px;
+    font-size: 1.25rem;
+    font-style: italic;
+    color: #fff;
+    background: #d4155f;
+    border: 2px solid #fff;
+    border-radius: 10px;
+    rotate: 8deg;
+}
+
+#combo-bar {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 5px;
+    background: #ff4f9a;
+    transform: scaleX(0);
+    transform-origin: left;
+}
+
+.tips {
+    font-size: 0.9rem;
+}
+
 .white-ball {
     --surface: linear-gradient(#fff, #cfcfd6);
     box-shadow: 0 0 18px #ffffffb3;
@@ -770,17 +927,12 @@ h1 {
     color: white;
 }
 
-/* Las 30 estrellas: iguales afuera y adentro */
+/* Las 30 estrellas, solo afuera de la ventana */
 .star-layer {
     position: absolute;
     inset: 0;
     overflow: hidden;
     pointer-events: none;
-}
-
-/* Con un mensaje abierto quedan encima del fondo oscuro */
-.message:not([hidden]) ~ .star-layer {
-    z-index: 11;
 }
 
 .star {
@@ -870,8 +1022,14 @@ h1 {
 
 /* Responsive para móviles: el tablero pasa arriba */
 @media (max-width: 680px) {
+    #combo {
+        padding: 2px 7px;
+        font-size: 1rem;
+    }
+
     body {
-        padding: 8px;
+        padding: 8px 8px 92px;
+        align-items: stretch;
     }
 
     .cabinet {
@@ -950,6 +1108,8 @@ h1 {
 
     .window {
         grid-row: 2;
+        height: auto;
+        min-height: 340px;
         padding: 7px;
         gap: 6px;
         border-radius: 20px;
@@ -971,7 +1131,7 @@ h1 {
 
 @media (max-width: 360px) {
     .ball {
-        --size: 42px;
+        --size: 40px;
         font-size: 1.05rem;
     }
 
@@ -1002,6 +1162,16 @@ h1 {
 
 @keyframes appear {
     from { scale: 0; }
+}
+
+@keyframes whirl {
+    to { transform: rotate(-360deg); }
+}
+
+@keyframes wander {
+    25% { translate: 22px -16px; }
+    50% { translate: -8px -26px; }
+    75% { translate: -24px 10px; }
 }
 
 @keyframes spin {
