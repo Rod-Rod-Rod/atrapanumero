@@ -638,6 +638,16 @@ h1 {
     line-height: 1.4;
 }
 
+.credit {
+    font-size: 0.875rem;
+}
+
+.credit a {
+    display: inline-block;
+    padding: 6px 0;
+    color: inherit;
+}
+
 .rules b:last-child {
     margin-left: 12px;
 }
