@@ -17,12 +17,24 @@
   <meta property="og:image:alt" content="Atrapa el número, un juego en el espacio">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
-  <link rel="stylesheet" href="styles.css?v=14">
+  <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
   <div id="space" class="space" aria-hidden="true">
     <div class="nebula"></div><div class="dust"></div>
     <svg class="far-planet" viewBox="160 230 280 200">
+      <defs>
+        <radialGradient id="giant" cx=".3" cy=".3" r=".85">
+          <stop offset="0" stop-color="#ffd9a8"/>
+          <stop offset=".4" stop-color="#d9738a"/>
+          <stop offset="1" stop-color="#2a1050"/>
+        </radialGradient>
+        <radialGradient id="galaxy">
+          <stop offset="0" stop-color="#fff"/>
+          <stop offset=".25" stop-color="#c9b8ff" stop-opacity=".7"/>
+          <stop offset="1" stop-color="#6a4bff" stop-opacity="0"/>
+        </radialGradient>
+      </defs>
       <g opacity=".45" transform="rotate(14 300 330)">
         <circle cx="300" cy="330" r="72" fill="url(#giant)"/>
         <path d="M232 306q68 20 136 0M229 338q71 22 142 0M244 370q56 14 112 0" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="8"/>
@@ -39,19 +51,63 @@
   <div class="cabinet">
     <aside class="panel">
       <header class="box art">
-        <svg class="art-drawing" viewBox="0 0 240 110" aria-hidden="true">
-          <circle cx="36" cy="78" r="22" fill="#5d7a1f"/>
-          <path d="M16 70q18 8 40 -4M15 84q22 8 42 -4" stroke="#8fae3c" stroke-width="4" fill="none"/>
-          <path d="M122 58a34 30 0 0 1 68 0z" fill="#8fd3ff" opacity=".55"/>
-          <circle cx="156" cy="41" r="11" fill="#e02020" stroke="#fff" stroke-width="3"/>
-          <text x="156" y="46" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="14" fill="#fff">7</text>
-          <ellipse cx="156" cy="66" rx="62" ry="17" fill="#8d8d96"/>
-          <ellipse cx="156" cy="61" rx="54" ry="10" fill="#c9c9d2"/>
-          <circle cx="116" cy="70" r="4" fill="#ffdf00"/>
-          <circle cx="142" cy="76" r="4" fill="#ff5a1f"/>
-          <circle cx="170" cy="76" r="4" fill="#ffdf00"/>
-          <circle cx="196" cy="70" r="4" fill="#ff5a1f"/>
-          <path d="M146 84l10 22 10-22z" fill="#ff8a1f"/>
+        <svg class="art-drawing" viewBox="0 0 240 150" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
+          <defs>
+            <linearGradient id="art-sky" x2="0" y2="1">
+              <stop offset="0" stop-color="#120a35"/>
+              <stop offset=".6" stop-color="#5a2a9e"/>
+              <stop offset="1" stop-color="#d9508a"/>
+            </linearGradient>
+            <radialGradient id="art-saturn" cx=".35" cy=".3" r=".8">
+              <stop offset="0" stop-color="#ffe3a0"/>
+              <stop offset=".5" stop-color="#e8903a"/>
+              <stop offset="1" stop-color="#6b2412"/>
+            </radialGradient>
+            <radialGradient id="art-earth" cx=".35" cy=".3" r=".8">
+              <stop offset="0" stop-color="#b8ecff"/>
+              <stop offset=".45" stop-color="#2f7fd6"/>
+              <stop offset="1" stop-color="#0d2358"/>
+            </radialGradient>
+            <linearGradient id="art-beam" x2="0" y2="1">
+              <stop offset="0" stop-color="#d8ff9c" stop-opacity=".95"/>
+              <stop offset="1" stop-color="#9cf06a" stop-opacity=".15"/>
+            </linearGradient>
+            <linearGradient id="art-metal" x2="0" y2="1">
+              <stop offset="0" stop-color="#fff"/>
+              <stop offset=".5" stop-color="#a9a9bb"/>
+              <stop offset="1" stop-color="#4d4d60"/>
+            </linearGradient>
+          </defs>
+          <path d="M0 0h240v150H0z" fill="url(#art-sky)"/>
+          <g transform="rotate(-18 48 52)">
+            <path d="M14 52a34 9 0 0 1 68 0" fill="none" stroke="#ffd9a8" stroke-width="5"/>
+            <circle cx="48" cy="52" r="21" fill="url(#art-saturn)"/>
+            <path d="M28 46q20 6 40 0M28 59q20 6 40 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3"/>
+            <path d="M14 52a34 9 0 0 0 68 0" fill="none" stroke="#ffe9c8" stroke-width="5"/>
+          </g>
+          <path d="M0 150v-20q120 -34 240 0v20z" fill="#2a1766"/>
+          <path d="M0 130q120 -34 240 0" fill="none" stroke="#b9a2ff" stroke-width="2"/>
+          <g fill="#1b0e48">
+            <ellipse cx="52" cy="134" rx="18" ry="4"/>
+            <ellipse cx="205" cy="138" rx="15" ry="4"/>
+          </g>
+          <path d="M138 58h32l28 62q-44 -9 -88 0z" fill="url(#art-beam)"/>
+          <g class="art-catch">
+            <circle cx="154" cy="92" r="17" fill="url(#art-earth)"/>
+            <path d="M140 86q7 -8 14 -3t-2 9q-8 3 -12 -6M158 100q6 -6 11 -2q-3 8 -10 8z" fill="#4fc46e"/>
+            <text x="154" y="99" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="20" fill="#fff" stroke="#0d2358" stroke-width="4" paint-order="stroke">7</text>
+          </g>
+          <g class="art-ufo">
+            <path d="M126 42a28 27 0 0 1 56 0z" fill="#8fd3ff" fill-opacity=".45" stroke="#e4f6ff" stroke-width="2"/>
+            <path d="M144 42q-4 -20 10 -20t10 20z" fill="#7be04a"/>
+            <ellipse cx="149.5" cy="31" rx="3" ry="4.5" fill="#0b1a08"/>
+            <ellipse cx="158.5" cy="31" rx="3" ry="4.5" fill="#0b1a08"/>
+            <ellipse cx="154" cy="50" rx="56" ry="14" fill="url(#art-metal)"/>
+            <ellipse cx="154" cy="44" rx="42" ry="7" fill="#e9e9f4"/>
+            <g fill="#ffdf00" stroke="#7a4604">
+              <circle cx="112" cy="51" r="4"/><circle cx="132" cy="57" r="4"/><circle cx="154" cy="59" r="4"/><circle cx="176" cy="57" r="4"/><circle cx="196" cy="51" r="4"/>
+            </g>
+          </g>
         </svg>
         <h1>Atrapa el Número</h1>
         <div class="level-row">
@@ -64,9 +120,11 @@
         <span class="label">🎯 Busca el</span>
         <span id="target-number" class="led" aria-live="polite">–</span>
       </div>
-      <div class="box">
+      <div class="box score-box">
         <span class="label">Puntaje</span>
         <span id="score" class="led">0</span>
+        <b id="combo" hidden></b>
+        <i id="combo-bar"></i>
       </div>
       <div class="box">
         <span class="label">Récord</span>
@@ -77,34 +135,7 @@
 
     <main class="window">
       <div id="game-area">
-        <div id="inner-space" class="space"><div class="nebula"></div><div class="dust"></div></div>
-        <svg class="sky" viewBox="0 0 400 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <defs>
-            <radialGradient id="giant" cx=".3" cy=".3" r=".85">
-              <stop offset="0" stop-color="#ffd9a8"/>
-              <stop offset=".4" stop-color="#d9738a"/>
-              <stop offset="1" stop-color="#2a1050"/>
-            </radialGradient>
-            <radialGradient id="galaxy">
-              <stop offset="0" stop-color="#fff"/>
-              <stop offset=".25" stop-color="#c9b8ff" stop-opacity=".7"/>
-              <stop offset="1" stop-color="#6a4bff" stop-opacity="0"/>
-            </radialGradient>
-            <clipPath id="ring-front"><path d="M0 330H400V600H0z"/></clipPath>
-          </defs>
-          <g opacity=".45" transform="rotate(-16 300 330)">
-            <ellipse cx="300" cy="330" rx="125" ry="26" fill="none" stroke="#ffd0b0" stroke-width="12" stroke-opacity=".6"/>
-            <circle cx="300" cy="330" r="72" fill="url(#giant)"/>
-            <path d="M232 306q68 20 136 0M229 338q71 22 142 0M244 370q56 14 112 0" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="8"/>
-            <ellipse cx="300" cy="330" rx="125" ry="26" fill="none" stroke="#ffd0b0" stroke-width="12" stroke-opacity=".6" clip-path="url(#ring-front)"/>
-          </g>
-          <g transform="rotate(-28 95 210)">
-            <ellipse cx="95" cy="210" rx="70" ry="22" fill="url(#galaxy)"/>
-            <path d="M40 214q30 -26 60 -8M150 206q-30 26 -60 8" fill="none" stroke="#d9ccff" stroke-opacity=".5" stroke-width="3"/>
-          </g>
-        </svg>
-        <div class="comet"></div>
-        <div class="comet second"></div>
+        <div id="inner-space" class="space"><div class="nebula"></div></div>
         <svg class="moon" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="ground" x2="0" y2="1">
@@ -154,6 +185,7 @@
           <h2>¿Listo?</h2>
           <p>Toca el planeta con el número que te piden y tu ovni lo atrapa.</p>
           <p class="rules"><b class="good">+2.5 s</b> si aciertas <b class="bad">−10 s</b> si fallas</p>
+          <p class="tips">Acierta seguido para puntos <b>x2</b> y <b>x3</b><br>⭐ más tiempo · ❄️ congela · 🌀 no lo toques</p>
           <button id="start-button" class="main-button" type="button">Jugar</button>
           <p class="credit">Creado por <a href="https://rod-rod-rod.github.io/Rod-Rod-Rod/">RodDev</a></p>
         </section>
@@ -168,7 +200,6 @@
             <button id="share-button" type="button">Compartir</button>
           </div>
         </section>
-        <div id="inner-stars" class="star-layer"></div>
       </div>
 
       <div id="time-bar-container">
@@ -195,6 +226,6 @@
 
   <div id="feedback" role="status"></div>
 
-  <script src="script.js?v=14"></script>
+  <script src="script.js?v=15"></script>
 </body>
 </html>
