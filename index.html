@@ -16,10 +16,80 @@
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Atrapa el número, un juego en el espacio">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎯</text></svg>">
-  <link rel="stylesheet" href="styles.css?v=15">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='20' fill='%236a35b5'/><path d='M14 26q18 8 36 0M14 38q18 8 36 0' stroke='%23a57ae8' stroke-width='4' fill='none'/><path d='M12 30C-8 48 20 48 38 38S66 14 52 22' stroke='%23ffdf00' stroke-width='5' fill='none'/></svg>">
+  <link rel="stylesheet" href="styles.css?v=16">
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <defs>
+      <linearGradient id="ship-hull" x2="0" y2="1">
+        <stop offset="0" stop-color="#ffffff"/><stop offset=".35" stop-color="#cfd3e6"/><stop offset=".75" stop-color="#8f94b3"/><stop offset="1" stop-color="#5d6183"/>
+      </linearGradient>
+      <linearGradient id="ship-side">
+        <stop offset="0" stop-color="#1a1440" stop-opacity=".6"/><stop offset=".25" stop-color="#1a1440" stop-opacity="0"/><stop offset=".7" stop-color="#1a1440" stop-opacity="0"/><stop offset="1" stop-color="#1a1440" stop-opacity=".7"/>
+      </linearGradient>
+      <linearGradient id="ship-belly" x2="0" y2="1">
+        <stop offset="0" stop-color="#3b2f7a"/><stop offset="1" stop-color="#8a6df0"/>
+      </linearGradient>
+      <radialGradient id="ship-core" cx=".5" cy=".7" r=".6">
+        <stop offset="0" stop-color="#ffffff"/><stop offset=".5" stop-color="#d2ff8c"/><stop offset="1" stop-color="#6fd838"/>
+      </radialGradient>
+      <radialGradient id="ship-lamp" cx=".4" cy=".3" r=".8">
+        <stop offset="0" stop-color="#ffffff"/><stop offset=".4" stop-color="#ffe65c"/><stop offset="1" stop-color="#ff9a1f"/>
+      </radialGradient>
+      <radialGradient id="ship-lamp-glow">
+        <stop offset=".4" stop-color="#ffcf3a" stop-opacity=".7"/><stop offset="1" stop-color="#ffcf3a" stop-opacity="0"/>
+      </radialGradient>
+      <linearGradient id="ship-cabin" x2="0" y2="1">
+        <stop offset="0" stop-color="#2c4fa8"/><stop offset="1" stop-color="#141a4a"/>
+      </linearGradient>
+      <radialGradient id="ship-skin" cx=".4" cy=".25" r=".9">
+        <stop offset="0" stop-color="#d9ff94"/><stop offset=".5" stop-color="#86e04a"/><stop offset="1" stop-color="#3c9a2c"/>
+      </radialGradient>
+    </defs>
+    <symbol id="ship" viewBox="0 0 240 128">
+      <ellipse cx="120" cy="114" rx="33" ry="9" fill="#d2ff8c" stroke="#1a1440" stroke-width="3"/>
+      <ellipse cx="120" cy="115" rx="28" ry="6" fill="url(#ship-core)"/>
+      <path d="M72 92Q76 106 86 112Q120 120 154 112Q164 106 168 92z" fill="url(#ship-belly)" stroke="#1a1440" stroke-width="3" stroke-linejoin="round"/>
+      <path d="M84 104Q120 113 156 104" fill="none" stroke="#c4b0ff" stroke-opacity=".7" stroke-width="2" stroke-linecap="round"/>
+      <path d="M8 74C8 64 64 48 120 48S232 64 232 74C232 90 176 102 120 102S8 90 8 74z" fill="url(#ship-hull)" stroke="#1a1440" stroke-width="3"/>
+      <path d="M10 76Q120 104 230 76C226 91 174 100.500 120 100.500S14 91 10 76z" fill="#3b2f7a"/>
+      <path d="M10 75Q120 103 230 75" fill="none" stroke="#1a1440" stroke-width="2"/>
+      <path d="M8 74C8 64 64 48 120 48S232 64 232 74C232 90 176 102 120 102S8 90 8 74z" fill="url(#ship-side)"/>
+      <path d="M30 64Q58 55 84 53" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <path d="M19 69l3-1" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="34.3" cy="80.1" rx="7.4" ry="8.5" fill="url(#ship-lamp-glow)"/><ellipse cx="34.3" cy="80.1" rx="4.4" ry="5" fill="url(#ship-lamp)"/><ellipse cx="62.9" cy="85.6" rx="8.1" ry="8.5" fill="url(#ship-lamp-glow)"/><ellipse cx="62.9" cy="85.6" rx="5.1" ry="5" fill="url(#ship-lamp)"/><ellipse cx="91.4" cy="88.9" rx="8.8" ry="8.5" fill="url(#ship-lamp-glow)"/><ellipse cx="91.4" cy="88.9" rx="5.8" ry="5" fill="url(#ship-lamp)"/><ellipse cx="120.0" cy="90.0" rx="9.5" ry="8.5" fill="url(#ship-lamp-glow)"/><ellipse cx="120.0" cy="90.0" rx="6.5" ry="5" fill="url(#ship-lamp)"/><ellipse cx="148.6" cy="88.9" rx="8.8" ry="8.5" fill="url(#ship-lamp-glow)"/><ellipse cx="148.6" cy="88.9" rx="5.8" ry="5" fill="url(#ship-lamp)"/><ellipse cx="177.1" cy="85.6" rx="8.1" ry="8.5" fill="url(#ship-lamp-glow)"/><ellipse cx="177.1" cy="85.6" rx="5.1" ry="5" fill="url(#ship-lamp)"/><ellipse cx="205.7" cy="80.1" rx="7.4" ry="8.5" fill="url(#ship-lamp-glow)"/><ellipse cx="205.7" cy="80.1" rx="4.4" ry="5" fill="url(#ship-lamp)"/>
+      <path d="M76 56C72-12 168-12 164 56Q120 70 76 56z" fill="url(#ship-cabin)"/>
+      <path d="M94 61Q96 48 120 48T146 61Q120 66 94 61z" fill="#ff5a9e" stroke="#1a1440" stroke-width="2"/>
+      <path d="M113 57h14" stroke="#ffe65c" stroke-width="3" stroke-linecap="round"/>
+      <path d="M111 20Q109 13 104 12M129 20Q131 13 136 12" fill="none" stroke="#1a1440" stroke-width="2.5" stroke-linecap="round"/>
+      <circle cx="103" cy="12" r="3" fill="#ffe65c"/><circle cx="137" cy="12" r="3" fill="#ffe65c"/>
+      <path d="M120 16C138 16 145 26 143 35C141 45 129 52 120 52S99 45 97 35C95 26 102 16 120 16z" fill="url(#ship-skin)" stroke="#1a1440" stroke-width="2"/>
+      <ellipse cx="109" cy="34" rx="6.5" ry="8.5" transform="rotate(-18 109 34)" fill="#150f33"/>
+      <ellipse cx="131" cy="34" rx="6.5" ry="8.5" transform="rotate(18 131 34)" fill="#150f33"/>
+      <circle cx="107" cy="30.5" r="2.5" fill="#fff"/><circle cx="129" cy="30.5" r="2.5" fill="#fff"/>
+      <circle cx="111" cy="37" r="1.2" fill="#fff"/><circle cx="133" cy="37" r="1.2" fill="#fff"/>
+      <path d="M115 45q5 4 10 0" fill="none" stroke="#1a1440" stroke-width="2" stroke-linecap="round"/>
+      <path d="M76 56C72-12 168-12 164 56Q120 70 76 56z" fill="#9fe4ff" fill-opacity=".16" stroke="#1a1440" stroke-width="3"/>
+      <path d="M84 46C83 27 91 15 102 9C96 20 91 31 91 48Q87 49 84 46z" fill="#fff" fill-opacity=".6"/>
+      <path d="M154 40Q154 31 150 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-opacity=".6"/>
+      <path d="M73 56Q120 72 167 56" fill="none" stroke="#1a1440" stroke-width="10" stroke-linecap="round"/>
+      <path d="M73 56Q120 72 167 56" fill="none" stroke="#a4a9c6" stroke-width="5.5" stroke-linecap="round"/>
+      <path d="M76 55.500Q120 70 150 60" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="icon-planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="currentColor"/><path d="M6.3 14.5C2 17.5 1 19.5 2.5 20.5c2 1.5 8-1.5 12.5-5s8-8.5 6.5-10.5C20.300 3.600 18 4.700 15.800 6.200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-tank" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="icon-beam" viewBox="0 0 24 24"><path d="M9 3h6l6 18H3z" fill="currentColor" fill-opacity=".45"/><path d="M12 18V8M8 12l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="icon-combo" viewBox="0 0 24 24"><path d="M13 2L4 14h6l-1 8 9-12h-6z" fill="currentColor"/></symbol>
+    <symbol id="icon-brake" viewBox="0 0 24 24"><path d="M4 18a9 9 0 1 1 16 0M12 14L7.5 9.5" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><circle cx="12" cy="14" r="2" fill="currentColor"/></symbol>
+    <symbol id="icon-armor" viewBox="0 0 24 24"><path d="M12 2l8.7 5v10L12 22l-8.7-5V7z" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round"/><path d="M8 12h8" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
+    <symbol id="icon-launch" viewBox="0 0 24 24"><path d="M12 2c4 3 5 8 4 13H8C7 10 8 5 12 2zM8 11l-4 5 4 1M16 11l4 5-4 1M10 18l2 4 2-4z" fill="currentColor"/></symbol>
+    <symbol id="icon-collector" viewBox="0 0 24 24"><path d="M5 3h4v8a3 3 0 0 0 6 0V3h4v8a7 7 0 0 1-14 0z" fill="currentColor"/><path d="M12 20v2M6 18l-1.5 2M18 18l1.5 2" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-shield" viewBox="0 0 24 24"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z" fill="currentColor"/></symbol>
+    <symbol id="icon-sound" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a9 9 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="icon-mute" viewBox="0 0 24 24"><path d="M3 9v6h4l6 5V4L7 9z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  </svg>
+
   <div id="space" class="space" aria-hidden="true">
     <div class="nebula"></div><div class="dust"></div>
     <svg class="far-planet" viewBox="160 230 280 200">
@@ -79,7 +149,7 @@
             </linearGradient>
           </defs>
           <path d="M0 0h240v150H0z" fill="url(#art-sky)"/>
-          <g transform="rotate(-18 48 52)">
+          <g transform="translate(-6 8) rotate(-18 48 52)">
             <path d="M14 52a34 9 0 0 1 68 0" fill="none" stroke="#ffd9a8" stroke-width="5"/>
             <circle cx="48" cy="52" r="21" fill="url(#art-saturn)"/>
             <path d="M28 46q20 6 40 0M28 59q20 6 40 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3"/>
@@ -91,33 +161,23 @@
             <ellipse cx="52" cy="134" rx="18" ry="4"/>
             <ellipse cx="205" cy="138" rx="15" ry="4"/>
           </g>
-          <path d="M138 58h32l28 62q-44 -9 -88 0z" fill="url(#art-beam)"/>
-          <g class="art-catch">
+          <path d="M144 72h32l28 50q-44 -9 -88 0z" fill="url(#art-beam)"/>
+          <g transform="translate(6 7)"><g class="art-catch">
             <circle cx="154" cy="92" r="17" fill="url(#art-earth)"/>
             <path d="M140 86q7 -8 14 -3t-2 9q-8 3 -12 -6M158 100q6 -6 11 -2q-3 8 -10 8z" fill="#4fc46e"/>
             <text x="154" y="99" text-anchor="middle" font-family="Arial" font-weight="bold" font-size="20" fill="#fff" stroke="#0d2358" stroke-width="4" paint-order="stroke">7</text>
-          </g>
-          <g class="art-ufo">
-            <path d="M126 42a28 27 0 0 1 56 0z" fill="#8fd3ff" fill-opacity=".45" stroke="#e4f6ff" stroke-width="2"/>
-            <path d="M144 42q-4 -20 10 -20t10 20z" fill="#7be04a"/>
-            <ellipse cx="149.5" cy="31" rx="3" ry="4.5" fill="#0b1a08"/>
-            <ellipse cx="158.5" cy="31" rx="3" ry="4.5" fill="#0b1a08"/>
-            <ellipse cx="154" cy="50" rx="56" ry="14" fill="url(#art-metal)"/>
-            <ellipse cx="154" cy="44" rx="42" ry="7" fill="#e9e9f4"/>
-            <g fill="#ffdf00" stroke="#7a4604">
-              <circle cx="112" cy="51" r="4"/><circle cx="132" cy="57" r="4"/><circle cx="154" cy="59" r="4"/><circle cx="176" cy="57" r="4"/><circle cx="196" cy="51" r="4"/>
-            </g>
-          </g>
+          </g></g>
+          <use class="art-ufo" href="#ship" x="86" y="8" width="148" height="74"/>
         </svg>
         <h1>Atrapa el Número</h1>
         <div class="level-row">
-          <button id="sound-button" type="button" aria-label="Sonido" aria-pressed="true">🔊</button>
+          <button id="sound-button" type="button" aria-label="Sonido" aria-pressed="true"><svg class="icon"><use href="#icon-sound"/></svg></button>
           <span>NIVEL <b id="level" class="led">1</b></span>
         </div>
       </header>
 
       <div class="box target-box">
-        <span class="label">🎯 Busca el</span>
+        <span class="label">Busca el</span>
         <span id="target-number" class="led" aria-live="polite">–</span>
       </div>
       <div class="box score-box">
@@ -134,6 +194,7 @@
     </aside>
 
     <main class="window">
+      <div class="shine" aria-hidden="true"><div id="frame-light"></div><div id="frame-ufo"></div></div>
       <div id="game-area">
         <div id="inner-space" class="space"><div class="nebula"></div></div>
         <svg class="moon" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
@@ -162,21 +223,11 @@
           <rect x="4" y="60" width="98" height="9" rx="4" fill="#8d8d96"/>
         </svg>
 
+        <div id="spot" aria-hidden="true"></div>
         <div id="ufo" aria-hidden="true">
           <div id="suction" class="beam"></div>
           <div id="beam" class="beam"></div>
-          <svg viewBox="90 24 132 62">
-            <path d="M122 58a34 30 0 0 1 68 0z" fill="#8fd3ff" opacity=".7"/>
-            <circle cx="156" cy="46" r="9" fill="#7be04a"/>
-            <circle cx="152" cy="45" r="2.5" fill="#102"/>
-            <circle cx="160" cy="45" r="2.5" fill="#102"/>
-            <ellipse cx="156" cy="66" rx="62" ry="17" fill="#8d8d96"/>
-            <ellipse cx="156" cy="61" rx="54" ry="10" fill="#d4d4de"/>
-            <circle cx="116" cy="70" r="4" fill="#ffdf00"/>
-            <circle cx="142" cy="76" r="4" fill="#ff5a1f"/>
-            <circle cx="170" cy="76" r="4" fill="#ffdf00"/>
-            <circle cx="196" cy="70" r="4" fill="#ff5a1f"/>
-          </svg>
+          <svg viewBox="0 0 240 128"><use href="#ship"/></svg>
         </div>
 
         <div id="balls"></div>
@@ -184,20 +235,45 @@
         <section id="start-message" class="message">
           <h2>¿Listo?</h2>
           <p>Toca el planeta con el número que te piden y tu ovni lo atrapa.</p>
-          <p class="rules"><b class="good">+2.5 s</b> si aciertas <b class="bad">−10 s</b> si fallas</p>
-          <p class="tips">Acierta seguido para puntos <b>x2</b> y <b>x3</b><br>⭐ más tiempo · ❄️ congela · 🌀 no lo toques</p>
-          <button id="start-button" class="main-button" type="button">Jugar</button>
+          <p class="rules"><b class="good">+2.5 s</b> si aciertas <b class="bad">−5 s</b> si fallas</p>
+          <p class="tips">Acierta seguido para puntos <b>x2</b> y <b>x3</b></p>
+          <div class="actions">
+            <button id="start-button" class="main-button" type="button">Jugar</button>
+            <button class="second-button upgrades-button" type="button">Mejoras</button>
+          </div>
           <p class="credit">Creado por <a href="https://rod-rod-rod.github.io/Rod-Rod-Rod/">RodDev</a></p>
         </section>
 
         <section id="game-over-message" class="message" hidden>
           <h2>¡Juego Terminado!</h2>
-          <p>Tu puntaje final es</p>
-          <span id="final-score">0</span>
-          <p id="record-message" hidden>🏆 ¡Nuevo récord!</p>
-          <div id="game-controls">
+          <div class="final">
+            <span class="label">Puntaje final</span>
+            <span id="final-score">0</span>
+            <span id="record-message"></span>
+          </div>
+          <dl class="summary">
+            <div><dt>Nivel</dt><dd id="final-level">1</dd></div>
+            <div><dt>Planetas</dt><dd id="final-catches">0</dd></div>
+            <div><dt>Racha</dt><dd id="final-combo">0</dd></div>
+            <div><dt>Precisión</dt><dd id="final-accuracy">0%</dd></div>
+          </dl>
+          <div id="game-controls" class="actions">
             <button id="restart-button" class="main-button" type="button">Reiniciar</button>
-            <button id="share-button" type="button">Compartir</button>
+            <button class="second-button upgrades-button" type="button">Mejoras</button>
+            <button id="share-button" class="second-button" type="button">Compartir</button>
+          </div>
+        </section>
+
+        <section id="upgrades-message" class="message" hidden>
+          <header class="upgrades-header">
+            <h2>Mejoras</h2>
+            <span class="bank" aria-label="Planetas para gastar"><svg class="icon" aria-hidden="true"><use href="#icon-planet"/></svg><b id="bank">0</b></span>
+          </header>
+          <ul id="upgrades-list"></ul>
+          <p class="upgrades-note">La oferta cambia al azar en cada partida</p>
+          <div class="actions">
+            <button id="close-upgrades" class="main-button" type="button">Volver</button>
+            <button id="shuffle-upgrades" class="second-button" type="button"></button>
           </div>
         </section>
       </div>
@@ -226,6 +302,6 @@
 
   <div id="feedback" role="status"></div>
 
-  <script src="script.js?v=15"></script>
+  <script src="script.js?v=16"></script>
 </body>
 </html>
