@@ -9,7 +9,13 @@ const MOVING_LEVEL = 10;
 const CATCHES_PER_LEVEL = 5;
 const MIN_BALLS = 10;
 const MAX_BALLS = 16;
-const PLANET_TYPES = 6;
+const PLANET_TYPES = 20;
+// Cargar las texturas desde el inicio para que ningún planeta aparezca vacío
+const PLANET_IMAGES = Array.from({ length: PLANET_TYPES }, (_, i) => {
+  const image = new Image();
+  image.src = `texturas/planeta-${i + 1}.webp`;
+  return image;
+});
 const COMBO_TIME = 3.5;
 
 const gameArea = document.getElementById("game-area");
@@ -135,7 +141,8 @@ function createBalls() {
   // Generar números únicos, con más pelotas en cada nivel
   const amount = Math.min(MIN_BALLS + level - 1, MAX_BALLS);
   const ballNumbers = dealNumbers(amount);
-  const planetTypes = shuffle(ballNumbers.map((number, i) => (i % PLANET_TYPES) + 1));
+  // Hay más tipos que planetas en pantalla: nunca salen dos iguales
+  const planetTypes = shuffle(Array.from(PLANET_IMAGES, (image, i) => i + 1));
 
   const balls = ballNumbers.map((number, i) => {
     const ball = document.createElement("button");

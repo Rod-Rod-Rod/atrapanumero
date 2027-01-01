@@ -743,6 +743,76 @@ h1 {
     --glow: #ff6ab899;
 }
 
+.planet-7 {
+    --surface: url("texturas/planeta-7.webp");
+    --glow: #c8ccdc99;
+}
+
+.planet-8 {
+    --surface: url("texturas/planeta-8.webp");
+    --glow: #ff7a1f99;
+}
+
+.planet-9 {
+    --surface: url("texturas/planeta-9.webp");
+    --glow: #9fe2ff99;
+}
+
+.planet-10 {
+    --surface: url("texturas/planeta-10.webp");
+    --glow: #f0a87899;
+}
+
+.planet-11 {
+    --surface: url("texturas/planeta-11.webp");
+    --glow: #3fd8dc99;
+}
+
+.planet-12 {
+    --surface: url("texturas/planeta-12.webp");
+    --glow: #4a74ff99;
+}
+
+.planet-13 {
+    --surface: url("texturas/planeta-13.webp");
+    --glow: #c2ee3c99;
+}
+
+.planet-14 {
+    --surface: url("texturas/planeta-14.webp");
+    --glow: #35ffd899;
+}
+
+.planet-15 {
+    --surface: url("texturas/planeta-15.webp");
+    --glow: #e8b87099;
+}
+
+.planet-16 {
+    --surface: url("texturas/planeta-16.webp");
+    --glow: #ff4a4099;
+}
+
+.planet-17 {
+    --surface: url("texturas/planeta-17.webp");
+    --glow: #e070ff99;
+}
+
+.planet-18 {
+    --surface: url("texturas/planeta-18.webp");
+    --glow: #ff8a9899;
+}
+
+.planet-19 {
+    --surface: url("texturas/planeta-19.webp");
+    --glow: #8a9cff99;
+}
+
+.planet-20 {
+    --surface: url("texturas/planeta-20.webp");
+    --glow: #ff944099;
+}
+
 .ball::before,
 .ball::after {
     content: "";
@@ -763,8 +833,7 @@ h1 {
 }
 
 /* Anillo, sin la parte que pasa por detrás */
-.planet-3.ball::after,
-.planet-5.ball::after {
+.ball:is(.planet-3, .planet-5, .planet-11, .planet-19)::after {
     left: -20%;
     top: 42%;
     width: 140%;
@@ -775,7 +844,7 @@ h1 {
     clip-path: polygon(0 0, 15% 0, 15% 55%, 85% 55%, 85% 0, 100% 0, 100% 100%, 0 100%);
 }
 
-.planet-3.ball::after {
+.ball:is(.planet-3, .planet-19)::after {
     border-color: #dcc6ffcc;
 }
 
