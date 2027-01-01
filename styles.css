@@ -1346,9 +1346,10 @@ h1 {
     -webkit-tap-highlight-color: transparent;
 }
 
-/* Resplandor de cada brillo */
+/* Resplandor de cada brillo: no recibe toques, para no tapar a la estrella de al lado */
 .star::before {
     content: "";
+    pointer-events: none;
     grid-area: 1 / 1;
     width: 70px;
     height: 70px;
@@ -1379,11 +1380,93 @@ h1 {
     scale: 0.8;
 }
 
+/* La carta aparece en la pantalla del ovni, hackeada con sus propios símbolos */
+.cabinet.hacked {
+    --glow-line: #ff3a4a;
+    --reflection: #d8283ab3;
+}
+
+.hacked #level-lights i {
+    background: radial-gradient(circle at 35% 30%, #fff, #ff5a66 45%, #8f1420);
+    box-shadow: 0 0 0 2px #0b0a1c, 0 0 12px 2px #ff3a4aa6;
+    animation: glitch-light 0.5s steps(2) infinite alternate;
+}
+
+.hacked #level-lights i:nth-child(even) {
+    animation-delay: -0.5s;
+}
+
+.hacked #status {
+    --led: #ff5a66;
+    color: #ff5a66;
+}
+
+#rune-rain {
+    position: absolute;
+    inset: 0;
+    z-index: 11;
+    width: 100%;
+    height: 100%;
+    background: #0a0206d9;
+    transition: opacity 0.4s;
+}
+
+#rune-rain.behind {
+    opacity: 0.55;
+}
+
+#card-message {
+    position: absolute;
+    inset: 0;
+    z-index: 12;
+    padding: 16px;
+    gap: 8px;
+    color: #ff5a66;
+    background: radial-gradient(closest-side, #0a0206f2 55%, #0a020699);
+    overflow-y: auto;
+}
+
+#card-message[open] {
+    justify-content: safe center;
+}
+
+#card-message img {
+    flex: 0 1 400px;
+    min-height: 200px;
+    height: auto;
+    border-radius: 8px;
+    box-shadow: 0 0 0 2px #0a0206, 0 0 32px 4px #ff3a4a99;
+    animation: glitch-in 0.9s steps(1) both;
+}
+
+#card-message p {
+    font-family: "Courier New", Courier, monospace;
+    font-weight: bold;
+    font-size: 1rem;
+    text-shadow: 0 0 8px #ff3a4a99;
+}
+
+#card-message .main-button {
+    margin: 0;
+    background: linear-gradient(#c22a38, #7d1320);
+    border-color: #ff8a92;
+}
+
+.card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+#card-message :is(p, button) {
+    animation: appear-text 0.4s 0.9s both;
+}
+
 #close-card {
     min-height: 48px;
     padding: 0 16px;
     background: none;
-    color: white;
+    color: #ff8a92;
     border: none;
     font: inherit;
     text-decoration: underline;
@@ -1576,6 +1659,25 @@ h1 {
 
 @keyframes floating {
     50% { translate: 0 -5px; }
+}
+
+/* La carta se arma a pedazos corridos, como señal con interferencia */
+@keyframes glitch-in {
+    0% { clip-path: inset(0 0 100%); transform: translateX(-24px); filter: brightness(3) saturate(3); }
+    15% { clip-path: inset(0 0 80%); transform: translateX(16px); filter: brightness(2) saturate(3); }
+    30% { clip-path: inset(40% 0 30%); transform: translateX(-16px); filter: none; }
+    45% { clip-path: inset(0 0 45%); transform: translateX(8px) skewX(-6deg); filter: brightness(2) saturate(3); }
+    60% { clip-path: inset(10% 0 15%); transform: translateX(-8px); filter: none; }
+    75% { clip-path: inset(0 0 8%); transform: translateX(8px); filter: brightness(1.6) saturate(2); }
+    90%, 100% { clip-path: none; transform: none; filter: none; }
+}
+
+@keyframes glitch-light {
+    to { opacity: 0.3; }
+}
+
+@keyframes appear-text {
+    from { opacity: 0; }
 }
 
 @keyframes appear {

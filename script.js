@@ -43,6 +43,9 @@ const frameUfo = document.getElementById("frame-ufo");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const hourMessage = document.getElementById("hour-message");
 const cardMessage = document.getElementById("card-message");
+const runeRain = document.getElementById("rune-rain");
+const cabinet = document.querySelector(".cabinet");
+let isHacked = false;
 const outerStars = document.getElementById("outer-stars");
 const space = document.getElementById("space");
 const levelLights = document.querySelectorAll("#level-lights i");
@@ -281,19 +284,22 @@ async function dropEverything() {
   whiteBallCaught = true;
   playSound([392, 330, 262, 196, 131]);
 
-  const pieces = [...document.querySelectorAll(".ball, .box, .window")];
+  const pieces = [...document.querySelectorAll(".ball, .box, .window, .cabinet")];
   const falls = reducedMotion.matches ? [] : pieces.map((piece) => piece.animate(
-    { transform: ["none", `translateY(130vh) rotate(${getRandomNumber(-60, 60)}deg)`] },
-    { duration: 900, delay: Math.random() * 700 + (piece.matches(".window") ? 700 : 0), easing: "cubic-bezier(.5,0,.9,.5)", fill: "forwards" }
+    { transform: ["none", `translateY(130vh) rotate(${piece === cabinet ? 8 : getRandomNumber(-60, 60)}deg)`] },
+    { duration: 900, delay: Math.random() * 700 + (piece.matches(".window") ? 700 : piece.matches(".cabinet") ? 1300 : 0), easing: "cubic-bezier(.5,0,.9,.5)", fill: "forwards" }
   ));
   document.body.style.overflow = "hidden";
   await Promise.all(falls.map((fall) => fall.finished));
 
   if (Number(readStorage("circunferencia-ruta")) < 2) writeStorage("circunferencia-ruta", 2);
+  // Ya no se ve: se regresa a su lugar escondido para que la página no quede más grande
+  cabinet.style.visibility = "hidden";
+  falls.forEach((fall) => fall.cancel());
   document.body.style.overflow = "";
   hourMessage.showModal();
   hourMessage.addEventListener("close", () => {
-    falls.forEach((fall) => fall.cancel());
+    cabinet.style.visibility = "";
     ballsContainer.innerHTML = "";
     startMessage.hidden = false;
     statusDisplay.textContent = "Algo se movió afuera";
@@ -427,7 +433,7 @@ function flash(star, power) {
   star.animate([{ opacity: 0 }, { opacity: power, offset: 0.35 }, { opacity: 0 }], { ...options, pseudoElement: "::before" });
 }
 
-// Copiar la carta como imagen, para pegarla en el conversor
+// Copiar la carta como imagen, para pegarla en el conversor. Solo cuando la persona lo pide
 async function copyCard() {
   let copied = true;
   try {
@@ -437,17 +443,108 @@ async function copyCard() {
     copied = false;
   }
   document.getElementById("card-text").textContent = copied
-    ? "Ya está en tu portapapeles. No se lee con los ojos."
+    ? "Copiada. No se lee con los ojos."
     : "Tu navegador no dejó copiarla. Inténtalo otra vez.";
-  document.getElementById("copy-card").hidden = copied;
 }
 
 async function takeCard() {
+  if (isHacked) return;
+  isHacked = true;
   if (playing) endGame();
-  await copyCard();
+  document.getElementById("card-text").textContent = "No se lee con los ojos.";
   if (Number(readStorage("circunferencia-ruta")) < 3) writeStorage("circunferencia-ruta", 3);
+
+  // La carta sale en la pantalla del ovni, como si alguien la hackeara
+  const lastStatus = statusDisplay.textContent;
+  const messages = document.querySelectorAll("#game-area .message");
+  messages.forEach((message) => (message.inert = true));
+  cabinet.classList.add("hacked");
+  statusDisplay.textContent = "Señal intervenida";
+  gameArea.scrollIntoView({ block: "nearest" });
+  playSound([196, 185, 208, 175, 196, 165, 220, 131]);
+  const stopRain = startRuneRain();
+  if (!reducedMotion.matches) await wait(2200);
+
   playSound([523, 392, 523]);
-  cardMessage.showModal();
+  runeRain.classList.add("behind");
+  cardMessage.show();
+  cardMessage.addEventListener("close", () => {
+    stopRain();
+    cabinet.classList.remove("hacked");
+    messages.forEach((message) => (message.inert = false));
+    statusDisplay.textContent = lastStatus;
+    isHacked = false;
+  }, { once: true });
+}
+
+addEventListener("keydown", (event) => {
+  if (event.key === "Escape" && cardMessage.open) cardMessage.close();
+});
+
+// Lluvia de símbolos de la nave, los mismos que están grabados en el tablero
+const RUNES = [
+  "M18 10a8 8 0 1 1-16 0a8 8 0 1 1 16 0M10 9v2",
+  "M4 2v16M4 10c8 0 12-4 12-8M4 10c6 0 9 3 9 8",
+  "M2 18L10 2l8 16M10 10v8",
+  "M7 4a8 8 0 1 0 10 10M13 2h6v6",
+  "M4 2h12L4 18h12M7 10h6",
+  "M5 18V6a5 5 0 0 1 10 0v4a5 5 0 0 1-8 4",
+  "M6 2v6l-4 4 4 6M14 2v6l4 4-4 6"
+];
+const RUNE_SIZE = 20;
+
+function startRuneRain() {
+  const scale = Math.min(devicePixelRatio, 2);
+  const width = gameArea.clientWidth;
+  const height = gameArea.clientHeight;
+  const context = runeRain.getContext("2d");
+  runeRain.width = width * scale;
+  runeRain.height = height * scale;
+  runeRain.hidden = false;
+  context.scale(scale, scale);
+  context.lineWidth = 2;
+  context.lineCap = context.lineJoin = "round";
+
+  const runes = RUNES.map((path) => new Path2D(path));
+  const rows = Math.ceil(height / RUNE_SIZE);
+  const columns = Array.from({ length: Math.ceil(width / RUNE_SIZE) }, () => ({ row: -getRandomNumber(0, rows), rune: runes[0] }));
+
+  const draw = (rune, column, row, color) => {
+    context.save();
+    context.translate(column * RUNE_SIZE, row * RUNE_SIZE);
+    context.scale(0.8, 0.8);
+    context.strokeStyle = color;
+    context.stroke(rune);
+    context.restore();
+  };
+
+  const step = () => {
+    // Lo viejo se va apagando sin tapar la galaxia
+    context.globalCompositeOperation = "destination-out";
+    context.fillStyle = "#0000001c";
+    context.fillRect(0, 0, width, height);
+    context.globalCompositeOperation = "source-over";
+    columns.forEach((column, i) => {
+      context.clearRect(i * RUNE_SIZE, column.row * RUNE_SIZE, RUNE_SIZE, RUNE_SIZE);
+      draw(column.rune, i, column.row, "#d8283a");
+      column.row++;
+      column.rune = runes[getRandomNumber(0, runes.length - 1)];
+      draw(column.rune, i, column.row, "#ffc9cc");
+      if (column.row > rows) column.row = -getRandomNumber(0, 12);
+    });
+  };
+
+  let timer;
+  if (reducedMotion.matches) {
+    for (let i = 0; i < rows * 2; i++) step();
+  } else {
+    timer = setInterval(step, 50);
+  }
+  return () => {
+    clearInterval(timer);
+    runeRain.hidden = true;
+    runeRain.classList.remove("behind");
+  };
 }
 
 document.getElementById("copy-card").addEventListener("click", copyCard);
