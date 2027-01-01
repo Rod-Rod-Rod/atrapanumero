@@ -2,16 +2,15 @@
 
 const MAX_TIME = 30;
 const TIME_BONUS = 2.5;
-const TIME_PENALTY = 10;
+const SMALL_PENALTY = 5;
+const BIG_PENALTY = 10;
+const BIG_PENALTY_LEVEL = 5;
+const MOVING_LEVEL = 10;
 const CATCHES_PER_LEVEL = 5;
 const MIN_BALLS = 10;
 const MAX_BALLS = 16;
 const PLANET_TYPES = 6;
 const COMBO_TIME = 3.5;
-const SPECIAL_CHANCE = 0.25;
-const GOLD_BONUS = 5;
-const FREEZE_TIME = 4;
-const HOLE_PENALTY = 5;
 
 const gameArea = document.getElementById("game-area");
 const ballsContainer = document.getElementById("balls");
@@ -31,6 +30,10 @@ const soundButton = document.getElementById("sound-button");
 const statusDisplay = document.getElementById("status");
 const ufo = document.getElementById("ufo");
 const beam = document.getElementById("beam");
+const suction = document.getElementById("suction");
+const spot = document.getElementById("spot");
+const frameLight = document.getElementById("frame-light");
+const frameUfo = document.getElementById("frame-ufo");
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 const hourMessage = document.getElementById("hour-message");
 const cardMessage = document.getElementById("card-message");
@@ -45,8 +48,11 @@ let score = 0;
 let level = 1;
 let catches = 0;
 let combo = 0;
+let bestCombo = 0;
+let mistakes = 0;
+let movers = [];
+let lastPlace;
 let comboTime = 0;
-let freezeTime = 0;
 let timeLeft = MAX_TIME;
 let targetNumber = 0;
 let playing = false;
@@ -79,6 +85,28 @@ function getRandomNumber(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
+// Revolver una lista como si fueran cartas
+function shuffle(list) {
+  for (let i = list.length - 1; i > 0; i--) {
+    const j = getRandomNumber(0, i);
+    [list[i], list[j]] = [list[j], list[i]];
+  }
+  return list;
+}
+
+// Los números del 0 al 99 salen de una baraja: no se repiten hasta que se acaba
+let deck = [];
+
+function dealNumbers(amount) {
+  const hand = deck.splice(0, amount);
+  if (hand.length < amount) {
+    const rest = Array.from({ length: 100 }, (_, number) => number).filter((number) => !hand.includes(number));
+    deck = shuffle(rest);
+    hand.push(...deck.splice(0, amount - hand.length));
+  }
+  return shuffle(hand);
+}
+
 // Buscar un lugar libre; si no hay, usar el más alejado de las demás pelotas
 function findPosition(positions, width, height, minDistance) {
   let best;
@@ -105,22 +133,13 @@ function createBalls() {
 
   // Generar números únicos, con más pelotas en cada nivel
   const amount = Math.min(MIN_BALLS + level - 1, MAX_BALLS);
-  const numbers = new Set();
-  while (numbers.size < amount) {
-    const number = getRandomNumber(0, 99);
-    // No repetir el objetivo anterior
-    if (number !== targetNumber) numbers.add(number);
-  }
+  const ballNumbers = dealNumbers(amount);
+  const planetTypes = shuffle(ballNumbers.map((number, i) => (i % PLANET_TYPES) + 1));
 
-  const ballNumbers = [...numbers];
-  targetNumber = ballNumbers[getRandomNumber(0, ballNumbers.length - 1)];
-  targetNumberDisplay.textContent = targetNumber;
-  highlightTarget();
-
-  const balls = ballNumbers.map((number) => {
+  const balls = ballNumbers.map((number, i) => {
     const ball = document.createElement("button");
     ball.type = "button";
-    ball.className = `ball planet-${getRandomNumber(1, PLANET_TYPES)}`;
+    ball.className = `ball planet-${planetTypes[i]}`;
     ball.style.setProperty("--delay", `${-Math.random() * 8}s`);
     ball.textContent = number;
     ball.addEventListener("click", () => checkBall(ball, number));
@@ -141,6 +160,20 @@ function createBalls() {
     ball.style.setProperty("--y", position.y / height);
   });
 
+  // El objetivo es cualquiera que no haya quedado cerca del anterior
+  const places = positions.map((position) => ({ x: position.x / width, y: position.y / height }));
+  const far = ballNumbers.map((number, i) => i).filter((i) =>
+    !lastPlace || Math.hypot(places[i].x - lastPlace.x, places[i].y - lastPlace.y) > 0.25
+  );
+  const options = far.length ? far : ballNumbers.map((number, i) => i);
+  const chosen = options[getRandomNumber(0, options.length - 1)];
+  targetNumber = ballNumbers[chosen];
+  lastPlace = places[chosen];
+  targetNumberDisplay.textContent = targetNumber;
+  highlightTarget();
+
+  startMoving(balls, positions);
+
   // La bola del anuncio de mi portafolio: solo sale si alguien vino a buscarla
   if (score >= 3 && !whiteBallCaught && readStorage("circunferencia-ruta") >= 1) {
     const position = findPosition(positions, width, height, ballSize + 4);
@@ -154,63 +187,64 @@ function createBalls() {
     ballsContainer.appendChild(ball);
     statusDisplay.textContent = "¿Y esa bola?";
   }
-
-  if (catches >= 3 && Math.random() < SPECIAL_CHANCE) {
-    addSpecial(findPosition(positions, width, height, ballSize + 4), width, height);
-  }
 }
 
-// Planetas especiales: no tienen número y solo duran una ronda
-const SPECIALS = {
-  gold: { icon: "⭐", label: "Planeta dorado", hint: "⭐ ¡Más tiempo!" },
-  ice: { icon: "❄️", label: "Planeta de hielo", hint: "❄️ ¡Congela el reloj!" },
-  hole: { icon: "", label: "Agujero negro", hint: "🌀 ¡No lo toques!" }
-};
+// Desde el nivel 10 los planetas viajan y rebotan entre ellos
+function startMoving(balls, positions) {
+  movers = [];
+  if (level < MOVING_LEVEL || reducedMotion.matches) return;
 
-function addSpecial(position, width, height) {
-  const types = Object.keys(SPECIALS);
-  const type = types[getRandomNumber(0, types.length - 1)];
-  const ball = document.createElement("button");
-  ball.type = "button";
-  ball.className = `ball special ${type}`;
-  ball.textContent = SPECIALS[type].icon;
-  ball.setAttribute("aria-label", SPECIALS[type].label);
-  ball.style.setProperty("--x", position.x / width);
-  ball.style.setProperty("--y", position.y / height);
-  ball.addEventListener("click", () => touchSpecial(ball, type));
-  ballsContainer.appendChild(ball);
-  if (!ballsContainer.querySelector(".white-ball")) statusDisplay.textContent = SPECIALS[type].hint;
+  const speed = Math.min(28 + (level - MOVING_LEVEL) * 4, 60);
+  movers = balls.map((ball, i) => {
+    const angle = Math.random() * Math.PI * 2;
+    return { ball, x: positions[i].x, y: positions[i].y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed };
+  });
 }
 
-function touchSpecial(ball, type) {
-  if (!playing) return;
-  ball.disabled = true;
+function movePlanets(seconds) {
+  movers = movers.filter((mover) => !mover.ball.disabled);
+  if (!movers.length) return;
 
-  if (type === "hole") {
-    timeLeft -= HOLE_PENALTY;
-    resetCombo();
-    showFloatingText(ball, `−${HOLE_PENALTY} s`, "bad");
-    statusDisplay.textContent = "Te tragó tiempo";
-    shakeGameArea();
-    playSound([220, 110, 55]);
-  } else {
-    if (type === "gold") {
-      timeLeft = Math.min(timeLeft + GOLD_BONUS, MAX_TIME);
-      showFloatingText(ball, `+${GOLD_BONUS} s`, "good");
-      playSound([784, 988, 1175]);
-    } else {
-      freezeTime = FREEZE_TIME;
-      gameArea.classList.add("frozen");
-      showFloatingText(ball, "¡Congelado!", "cold");
-      playSound([1175, 988, 1319]);
+  const size = movers[0].ball.offsetWidth;
+  const width = ballsContainer.clientWidth - size;
+  const height = ballsContainer.clientHeight - size;
+
+  movers.forEach((a) => {
+    a.x += a.vx * seconds;
+    a.y += a.vy * seconds;
+  });
+
+  // Si dos chocan, se separan e intercambian su impulso
+  movers.forEach((a, i) => {
+    for (const b of movers.slice(i + 1)) {
+      const dx = b.x - a.x;
+      const dy = b.y - a.y;
+      const distance = Math.hypot(dx, dy) || 1;
+      const overlap = size + 6 - distance;
+      if (overlap <= 0) continue;
+      const nx = dx / distance;
+      const ny = dy / distance;
+      a.x -= (nx * overlap) / 2;
+      a.y -= (ny * overlap) / 2;
+      b.x += (nx * overlap) / 2;
+      b.y += (ny * overlap) / 2;
+      const push = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
+      if (push <= 0) continue;
+      a.vx -= push * nx;
+      a.vy -= push * ny;
+      b.vx += push * nx;
+      b.vy += push * ny;
     }
-    statusDisplay.textContent = SPECIALS[type].hint;
-    catchBall(ball);
-  }
+  });
 
-  ball.classList.add("destroyed");
-  updateTimeBar();
-  if (timeLeft <= 0) endGame();
+  movers.forEach((a) => {
+    if (a.x < 0 || a.x > width) a.vx = a.x < 0 ? Math.abs(a.vx) : -Math.abs(a.vx);
+    if (a.y < 0 || a.y > height) a.vy = a.y < 0 ? Math.abs(a.vy) : -Math.abs(a.vy);
+    a.x = Math.min(Math.max(a.x, 0), width);
+    a.y = Math.min(Math.max(a.y, 0), height);
+    a.ball.style.setProperty("--x", a.x / width);
+    a.ball.style.setProperty("--y", a.y / height);
+  });
 }
 
 // Aciertos seguidos: desde 3 valen doble y desde 6 valen triple
@@ -223,7 +257,7 @@ function updateCombo() {
   gameArea.dataset.combo = multiplier;
   comboDisplay.hidden = multiplier === 1;
   comboDisplay.textContent = `x${multiplier}`;
-  comboBar.style.transform = `scaleX(${combo ? Math.max(comboTime / COMBO_TIME, 0) : 0})`;
+  comboBar.style.transform = `scaleX(${combo ? Math.max(comboTime / getComboTime(), 0) : 0})`;
 }
 
 function resetCombo() {
@@ -438,13 +472,15 @@ function checkBall(ball, number) {
   if (number === targetNumber) {
     const lastMultiplier = getMultiplier();
     combo++;
-    comboTime = COMBO_TIME;
+    bestCombo = Math.max(bestCombo, combo);
+    comboTime = getComboTime();
     updateCombo();
     const multiplier = getMultiplier();
+    const bonus = Number(getTimeBonus().toFixed(1));
     const comboUp = multiplier > lastMultiplier;
     score += multiplier;
     catches++;
-    timeLeft = Math.min(timeLeft + TIME_BONUS, MAX_TIME);
+    timeLeft = Math.min(timeLeft + getTimeBonus(), getMaxTime());
     scoreDisplay.textContent = score;
 
     const newLevel = Math.floor(catches / CATCHES_PER_LEVEL) + 1;
@@ -452,8 +488,10 @@ function checkBall(ball, number) {
     level = newLevel;
     levelDisplay.textContent = level;
 
-    showFloatingText(ball, multiplier > 1 ? `x${multiplier}  +${TIME_BONUS} s` : `+${TIME_BONUS} s`, "good");
+    showFloatingText(ball, multiplier > 1 ? `x${multiplier}  +${bonus} s` : `+${bonus} s`, "good");
     statusDisplay.textContent = multiplier > 1 ? `¡Combo x${multiplier}!` : "¡Atrapado!";
+    if (levelUp && level === BIG_PENALTY_LEVEL) statusDisplay.textContent = `Fallar ya cuesta ${BIG_PENALTY - upgrades.armor} s`;
+    if (levelUp && level === MOVING_LEVEL) statusDisplay.textContent = "¡Los planetas se mueven!";
     catchBall(ball, !levelUp);
     if (levelUp) {
       levelUpEffect();
@@ -462,11 +500,18 @@ function checkBall(ball, number) {
     playSound(levelUp ? [523, 659, 784] : comboUp ? [660, 880, 1109, 1319] : [660 + multiplier * 60, 880 + multiplier * 80]);
     createBalls();
   } else {
-    timeLeft -= TIME_PENALTY;
-    resetCombo();
+    const penalty = (level >= BIG_PENALTY_LEVEL ? BIG_PENALTY : SMALL_PENALTY) - upgrades.armor;
+    const isProtected = shields > 0;
+    mistakes++;
+    if (isProtected) {
+      shields--;
+    } else {
+      timeLeft -= penalty;
+      resetCombo();
+    }
     destroyBall(ball);
-    showFloatingText(ball, `−${TIME_PENALTY} s`, "bad");
-    statusDisplay.textContent = "¡Planeta destruido!";
+    showFloatingText(ball, isProtected ? "Escudo" : `−${penalty} s`, isProtected ? "good" : "bad");
+    statusDisplay.textContent = isProtected ? `Escudo usado, quedan ${shields}` : "¡Planeta destruido!";
     shakeGameArea();
     playSound([140, 95, 60]);
   }
@@ -493,7 +538,8 @@ function showFloatingText(ball, message, type) {
 function catchBall(ball, withSparks = true) {
   const x = ball.offsetLeft + ball.offsetWidth / 2;
   const y = ballsContainer.offsetTop + ball.offsetTop;
-  ufo.style.left = `${ballsContainer.offsetLeft + x}px`;
+  ufoTarget = ballsContainer.offsetLeft + x;
+  catchUntil = performance.now() + 600;
   if (reducedMotion.matches) return;
 
   beam.style.height = `${y + ball.offsetHeight - ufo.offsetHeight / 2}px`;
@@ -502,7 +548,7 @@ function catchBall(ball, withSparks = true) {
   const caught = ball.cloneNode(true);
   caught.className += " caught";
   // Sin número, para que no se confunda con los que faltan
-  if (!ball.matches(".special")) caught.textContent = "";
+  caught.textContent = "";
   caught.style.left = `${ballsContainer.offsetLeft + ball.offsetLeft}px`;
   caught.style.top = `${y}px`;
   gameArea.appendChild(caught);
@@ -517,7 +563,7 @@ function catchBall(ball, withSparks = true) {
     { transform: `translateY(${end}px) scale(0.05) rotate(20deg)` }
   ], 600).onfinish = () => {
     caught.remove();
-    absorbEffect(ufo.offsetLeft + ufo.offsetWidth / 2, withSparks);
+    absorbEffect(ufoX, withSparks);
   };
 }
 
@@ -636,13 +682,13 @@ function playSound(notes) {
 }
 
 function updateSoundButton() {
-  soundButton.textContent = soundOn ? "🔊" : "🔇";
+  soundButton.querySelector("use").setAttribute("href", soundOn ? "#icon-sound" : "#icon-mute");
   soundButton.setAttribute("aria-pressed", soundOn);
 }
 
 // Actualizar la barra de tiempo
 function updateTimeBar() {
-  const percentage = Math.max(timeLeft / MAX_TIME, 0);
+  const percentage = Math.max(timeLeft / getMaxTime(), 0);
   timeBar.style.transform = `scaleX(${percentage})`;
   timeBar.className = percentage <= 0.25 ? "low" : percentage <= 0.5 ? "medium" : "";
   gameArea.classList.toggle("danger", percentage > 0 && percentage <= 0.25);
@@ -654,19 +700,14 @@ function gameLoop(now) {
 
   // El límite evita perder tiempo si se cambia de pestaña
   const seconds = Math.min(Math.max(now - lastFrame, 0) / 1000, 0.25);
-  const speed = Math.min(1 + (level - 1) * 0.1, 3);
+  const speed = Math.min(1 + (level - 1) * getAcceleration(), 3);
   lastFrame = now;
 
-  // El hielo detiene el reloj y también el combo
-  if (freezeTime > 0) {
-    freezeTime -= seconds;
-    if (freezeTime <= 0) gameArea.classList.remove("frozen");
-  } else {
-    timeLeft -= seconds * speed;
-    comboTime -= seconds;
-    if (combo && comboTime <= 0) resetCombo();
-    else updateCombo();
-  }
+  timeLeft -= seconds * speed;
+  movePlanets(seconds);
+  comboTime -= seconds;
+  if (combo && comboTime <= 0) resetCombo();
+  else updateCombo();
   updateTimeBar();
 
   if (timeLeft <= 0) {
@@ -679,18 +720,27 @@ function gameLoop(now) {
 // Finalizar el juego
 function endGame() {
   playing = false;
-  gameArea.classList.remove("danger", "frozen");
+  gameArea.classList.remove("danger");
   resetCombo();
   ballsContainer.innerHTML = "";
   finalScore.textContent = score;
 
   const isRecord = score > bestScore;
-  recordMessage.hidden = !isRecord;
+  recordMessage.textContent = isRecord ? "Nuevo récord" : `Tu récord: ${bestScore}`;
+  recordMessage.classList.toggle("new", isRecord);
+  document.getElementById("final-level").textContent = level;
+  document.getElementById("final-catches").textContent = catches;
+  document.getElementById("final-combo").textContent = bestCombo;
+  document.getElementById("final-accuracy").textContent = `${Math.round((catches / (catches + mistakes || 1)) * 100)}%`;
   if (isRecord) {
     bestScore = score;
     bestScoreDisplay.textContent = bestScore;
     writeStorage("atrapanumero-record", bestScore);
   }
+
+  bank += Math.round(catches * (1 + upgrades.collector * 0.2));
+  writeStorage("atrapanumero-planetas", bank);
+  drawOffer();
 
   playSound(isRecord ? [523, 659, 784, 1047] : [392, 330, 262]);
   statusDisplay.textContent = isRecord ? "¡Nuevo récord!" : "Fin de la misión";
@@ -700,15 +750,161 @@ function endGame() {
   }
 }
 
+// Mejoras: se compran con los planetas atrapados y se quedan guardadas
+const UPGRADE_COSTS = [30, 80, 160];
+const OFFER_SIZE = 3;
+const SHUFFLE_COST = 10;
+const UPGRADES = {
+  tank: { name: "Tanque", effect: "+3 s al empezar" },
+  beam: { name: "Rayo", effect: "+0.2 s por acierto" },
+  combo: { name: "Racha", effect: "+0.5 s para seguirla" },
+  shield: { name: "Escudo", effect: "+1 fallo perdonado" },
+  brake: { name: "Freno", effect: "El tiempo acelera menos" },
+  armor: { name: "Blindaje", effect: "Fallar quita 1 s menos" },
+  launch: { name: "Despegue", effect: "Empiezas con +1 de racha" },
+  collector: { name: "Imán", effect: "+20% de planetas" }
+};
+const upgrades = readUpgrades();
+const upgradesMessage = document.getElementById("upgrades-message");
+const upgradesList = document.getElementById("upgrades-list");
+const shuffleButton = document.getElementById("shuffle-upgrades");
+let bank = Number(readStorage("atrapanumero-planetas")) || 0;
+let shields = 0;
+let previousMessage;
+
+function readUpgrades() {
+  let saved = {};
+  try {
+    saved = JSON.parse(readStorage("atrapanumero-mejoras")) || {};
+  } catch (err) {
+    // Si lo guardado está dañado se empieza de cero
+  }
+  return Object.fromEntries(Object.keys(UPGRADES).map((key) => [
+    key,
+    Math.min(Math.max(Math.floor(Number(saved[key])) || 0, 0), UPGRADE_COSTS.length)
+  ]));
+}
+
+function getMaxTime() {
+  return MAX_TIME + upgrades.tank * 3;
+}
+
+function getTimeBonus() {
+  return TIME_BONUS + upgrades.beam * 0.2;
+}
+
+function getComboTime() {
+  return COMBO_TIME + upgrades.combo * 0.5;
+}
+
+function getAcceleration() {
+  return 0.1 - upgrades.brake * 0.015;
+}
+
+// La oferta se guarda para que recargar la página no la cambie
+let offer = [];
+try {
+  offer = JSON.parse(readStorage("atrapanumero-oferta")).filter((key) => key in UPGRADES);
+} catch (err) {
+  // Sin oferta guardada se saca una nueva
+}
+
+// Sacar mejoras al azar, primero las que no estaban en la oferta anterior
+function drawOffer() {
+  const available = shuffle(Object.keys(UPGRADES).filter((key) => upgrades[key] < UPGRADE_COSTS.length));
+  const fresh = available.filter((key) => !offer.includes(key));
+  const repeated = available.filter((key) => offer.includes(key));
+  offer = [...fresh, ...repeated].slice(0, OFFER_SIZE);
+  writeStorage("atrapanumero-oferta", JSON.stringify(offer));
+  showOffer();
+}
+
+// Una fila por mejora: icono, qué hace, nivel y precio
+function showOffer() {
+  upgradesList.innerHTML = offer.length ? "" : "<li class=\"complete\">Ya tienes todas las mejoras</li>";
+  offer.forEach(addUpgradeRow);
+  updateUpgrades();
+}
+
+function addUpgradeRow(key) {
+  const { name, effect } = UPGRADES[key];
+  const row = document.createElement("li");
+  row.innerHTML = `
+    <svg class="icon" aria-hidden="true"><use href="#icon-${key}"/></svg>
+    <div><b>${name}</b><small>${effect}</small></div>
+    <span class="steps">${"<i></i>".repeat(UPGRADE_COSTS.length)}</span>
+    <button type="button" class="buy"></button>`;
+  row.dataset.key = key;
+  row.querySelector("button").addEventListener("click", () => buyUpgrade(key));
+  upgradesList.appendChild(row);
+}
+
+function buyUpgrade(key) {
+  const cost = UPGRADE_COSTS[upgrades[key]];
+  if (cost === undefined || bank < cost) return;
+  bank -= cost;
+  upgrades[key]++;
+  writeStorage("atrapanumero-planetas", bank);
+  writeStorage("atrapanumero-mejoras", JSON.stringify(upgrades));
+  playSound([523, 784, 1047]);
+  updateUpgrades();
+}
+
+function updateUpgrades() {
+  document.getElementById("bank").textContent = bank;
+  let canBuy = false;
+  upgradesList.querySelectorAll("li[data-key]").forEach((row) => {
+    const owned = upgrades[row.dataset.key];
+    const cost = UPGRADE_COSTS[owned];
+    const button = row.querySelector("button");
+    const name = UPGRADES[row.dataset.key].name;
+    row.querySelector(".steps").setAttribute("aria-label", `Nivel ${owned} de ${UPGRADE_COSTS.length}`);
+    row.querySelectorAll(".steps i").forEach((step, i) => step.classList.toggle("owned", i < owned));
+    button.disabled = cost === undefined || bank < cost;
+    button.innerHTML = cost === undefined ? "Máx" : `<svg class="icon" aria-hidden="true"><use href="#icon-planet"/></svg>${cost}`;
+    button.setAttribute("aria-label", cost === undefined ? `${name} al máximo` : `Mejorar ${name} por ${cost} planetas`);
+    if (!button.disabled) canBuy = true;
+  });
+  document.querySelectorAll(".upgrades-button").forEach((button) => button.classList.toggle("available", canBuy));
+  shuffleButton.disabled = bank < SHUFFLE_COST || !offer.length;
+}
+
+document.querySelectorAll(".upgrades-button").forEach((button) => button.addEventListener("click", () => {
+  previousMessage = button.closest(".message");
+  previousMessage.hidden = true;
+  upgradesMessage.hidden = false;
+}));
+
+document.getElementById("close-upgrades").addEventListener("click", () => {
+  upgradesMessage.hidden = true;
+  previousMessage.hidden = false;
+});
+
+shuffleButton.innerHTML = `Cambiar <svg class="icon" aria-hidden="true"><use href="#icon-planet"/></svg>${SHUFFLE_COST}`;
+shuffleButton.setAttribute("aria-label", `Cambiar la oferta por ${SHUFFLE_COST} planetas`);
+shuffleButton.addEventListener("click", () => {
+  if (bank < SHUFFLE_COST) return;
+  bank -= SHUFFLE_COST;
+  writeStorage("atrapanumero-planetas", bank);
+  playSound([392, 523, 659]);
+  drawOffer();
+});
+
+if (offer.length) showOffer();
+else drawOffer();
+
 // Iniciar el juego
 function startGame() {
   score = 0;
   level = 1;
   catches = 0;
-  freezeTime = 0;
-  gameArea.classList.remove("frozen");
+  bestCombo = 0;
+  mistakes = 0;
   resetCombo();
-  timeLeft = MAX_TIME;
+  combo = upgrades.launch;
+  comboTime = combo ? getComboTime() : 0;
+  timeLeft = getMaxTime();
+  shields = upgrades.shield;
   scoreDisplay.textContent = score;
   levelDisplay.textContent = level;
   startMessage.hidden = true;
@@ -782,6 +978,75 @@ function showShareFeedback(message) {
   feedback.classList.add("visible");
   feedbackTimeout = setTimeout(() => feedback.classList.remove("visible"), 4000);
 }
+
+// El ovni va hacia donde apunta el mouse y estira su luz hasta ahí
+const SUCTION_HEIGHT = 128;
+let ufoX = gameArea.clientWidth / 2;
+let ufoTarget = ufoX;
+let aim = null;
+let catchUntil = 0;
+let lastUfoFrame = 0;
+let ufoState = "";
+
+function aimUfo(event) {
+  const box = gameArea.getBoundingClientRect();
+  aim = { x: event.clientX - box.left - gameArea.clientLeft, y: event.clientY - box.top - gameArea.clientTop };
+}
+
+gameArea.addEventListener("pointermove", aimUfo);
+gameArea.addEventListener("pointerdown", aimUfo);
+gameArea.addEventListener("pointerleave", () => (aim = null));
+
+// El brillo del metal sigue al mouse
+addEventListener("pointermove", (event) => {
+  if (event.pointerType !== "mouse") return;
+  const box = gameArea.parentElement.getBoundingClientRect();
+  frameLight.style.transform = `translate(${event.clientX - box.left}px, ${event.clientY - box.top}px)`;
+});
+
+function moveUfo(now) {
+  requestAnimationFrame(moveUfo);
+  const seconds = Math.min((now - lastUfoFrame) / 1000, 0.1);
+  lastUfoFrame = now;
+
+  const catching = now < catchUntil;
+  const aiming = playing && aim !== null;
+  const half = ufo.offsetWidth / 2;
+  if (aiming && !catching) ufoTarget = aim.x;
+  const target = Math.min(Math.max(ufoTarget, half), gameArea.clientWidth - half);
+
+  // Se acerca con inercia; cuando atrapa, llega casi de golpe
+  const before = ufoX;
+  ufoX += (target - ufoX) * (1 - Math.exp(-seconds * (catching ? 30 : 7)));
+  if (Math.abs(target - ufoX) < 0.1) ufoX = target;
+
+  const center = ufo.offsetHeight / 2 + ufo.offsetTop;
+  let length = SUCTION_HEIGHT;
+  let angle = 0;
+  if (aiming) {
+    const dx = aim.x - ufoX;
+    const dy = Math.max(aim.y - center, 48);
+    length = Math.hypot(dx, dy);
+    angle = -Math.atan2(dx, dy);
+  }
+
+  // Si nada cambió no se toca la página
+  const state = [ufoX.toFixed(1), length.toFixed(0), angle.toFixed(3), aiming, catching, half].join();
+  if (state === ufoState) return;
+  ufoState = state;
+
+  const tilt = reducedMotion.matches ? 0 : Math.min(Math.max((target - before) * 0.08, -16), 16);
+  ufo.style.transform = `translateX(${ufoX}px)`;
+  ufo.lastElementChild.style.transform = `rotate(${tilt}deg)`;
+  frameUfo.style.transform = `translateX(${gameArea.offsetLeft + ufoX}px)`;
+  suction.style.height = `${length}px`;
+  suction.style.transform = `rotate(${angle}rad)`;
+  if (aiming) spot.style.transform = `translate(${aim.x}px, ${Math.max(aim.y, center + 48)}px)`;
+  gameArea.classList.toggle("aiming", aiming);
+  gameArea.classList.toggle("catching", catching);
+}
+
+requestAnimationFrame(moveUfo);
 
 bestScoreDisplay.textContent = bestScore;
 updateSoundButton();
