@@ -1,3 +1,11 @@
+/* Una sola letra para toda la nave: Oxanium (licencia OFL, en la carpeta letra) */
+@font-face {
+    font-family: "Oxanium";
+    src: url("letra/oxanium.woff2") format("woff2");
+    font-weight: 200 800;
+    font-display: swap;
+}
+
 * {
     box-sizing: border-box;
 }
@@ -28,7 +36,7 @@ body {
     display: flex;
     justify-content: center;
     align-items: center;
-    font-family: Arial, sans-serif;
+    font-family: "Oxanium", Arial, sans-serif;
     color: white;
     background: #070920;
 }
@@ -182,17 +190,33 @@ body {
     animation: floating 1.8s ease-in-out infinite;
 }
 
-/* Título del juego */
+/* Título del juego, grabado en el tablero */
 h1 {
     margin: 0;
-    font-family: "Arial Black", Impact, Arial, sans-serif;
-    font-size: 1.7rem;
-    font-weight: 900;
-    line-height: 1;
+    width: 100%;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 24px;
+    letter-spacing: 0.34em;
+    text-indent: 0.34em;
     text-align: center;
-    color: #b9a2ff;
-    text-shadow: 2px 2px 0 #4a2f9c, 3px 3px 0 #2a1766;
-    transform: skew(-8deg, -4deg);
+    text-transform: uppercase;
+    color: var(--glow-line);
+}
+
+h1 b {
+    display: block;
+    font-size: 3.25rem;
+    font-weight: 800;
+    line-height: 64px;
+    padding-top: 4px;
+    letter-spacing: 0.02em;
+    text-indent: 0;
+    color: transparent;
+    background: linear-gradient(#fff 24%, #b9a2ff 52%, #6a4bc8 56%, #cdbdff 84%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    filter: drop-shadow(0 2px 0 #1c1840) drop-shadow(0 0 8px #b9a2ff73);
 }
 
 .level-row {
@@ -231,7 +255,6 @@ h1 {
 
 /* Letras de puntitos */
 .led {
-    font-family: "Courier New", Courier, monospace;
     font-weight: bold;
     --led: #b3acff;
     color: var(--led);
@@ -258,6 +281,8 @@ h1 {
 }
 
 .target-box .label {
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     font-size: 1rem;
     font-weight: bold;
     text-transform: uppercase;
@@ -265,15 +290,17 @@ h1 {
 }
 
 .box > #target-number {
-    font-family: "Arial Black", Arial, sans-serif;
     font-size: 6rem;
-    font-weight: 900;
+    font-weight: 800;
     color: #180022;
     background: none;
 }
 
 .label {
-    font-size: 0.8rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     color: #c9c9d2;
 }
 
@@ -464,7 +491,8 @@ h1 {
     }
 
     #game-area .message {
-        gap: 8px;
+        gap: 4px;
+        padding: 8px;
     }
 
     .panel .art-drawing {
@@ -689,12 +717,10 @@ h1 {
     z-index: 1;
     display: grid;
     place-items: center;
-    font-family: "Arial Black", Impact, Arial, sans-serif;
     font-size: clamp(2.6rem, 13vw, 4.5rem);
-    font-weight: 900;
-    font-style: italic;
+    font-weight: 800;
     color: #ffdf00;
-    text-shadow: 3px 3px 0 #4a2f9c, 0 0 30px #b9a2ff;
+    text-shadow: 0 3px 0 #1c1840, 0 0 30px #b9a2ff;
     pointer-events: none;
 }
 
@@ -889,7 +915,10 @@ h1 {
     margin: 0;
     font-size: 1.8rem;
     color: #b9a2ff;
-    text-shadow: 2px 2px 0 #4a2f9c;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    text-shadow: 0 2px 0 #1c1840, 0 0 16px #b9a2ff59;
 }
 
 .message p {
@@ -936,10 +965,9 @@ h1 {
 }
 
 #final-score {
-    font-family: "Arial Black", Arial, sans-serif;
     font-size: 6rem;
     line-height: 80px;
-    font-weight: 900;
+    font-weight: 800;
     color: #ffdf00;
     text-shadow: 0 0 32px #ffdf0080;
 }
@@ -1107,7 +1135,7 @@ h1 {
     gap: 4px;
     height: 48px;
     padding: 0 8px;
-    font: bold 1rem Arial, sans-serif;
+    font: bold 1rem "Oxanium", Arial, sans-serif;
     color: #180022;
     background: #ffdf00;
     border: none;
@@ -1243,7 +1271,6 @@ h1 {
     z-index: 2;
     padding: 4px 9px;
     font-size: 1.25rem;
-    font-style: italic;
     color: #fff;
     background: #d4155f;
     border: 2px solid #fff;
@@ -1295,7 +1322,6 @@ h1 {
 .secret h2 {
     margin: 0;
     font-size: clamp(5rem, 28vw, 13rem);
-    font-family: "Arial Black", Impact, Arial, sans-serif;
     line-height: 1;
 }
 
@@ -1491,7 +1517,6 @@ h1 {
 }
 
 #card-message p {
-    font-family: "Courier New", Courier, monospace;
     font-weight: bold;
     font-size: 1rem;
     padding: 4px 12px;
@@ -1577,9 +1602,19 @@ h1 {
     }
 
     h1 {
-        font-size: clamp(0.95rem, 5vw, 1.4rem);
-        transform: skew(-8deg);
+        width: auto;
+        font-size: clamp(0.8rem, 3.9vw, 1rem);
+        letter-spacing: 0.04em;
+        text-indent: 0;
         white-space: nowrap;
+    }
+
+    h1 b {
+        display: inline-block;
+        font-size: 1.35em;
+        line-height: 32px;
+        padding-top: 0;
+        vertical-align: middle;
     }
 
     .level-row {
@@ -1666,6 +1701,20 @@ h1 {
     #final-score {
         font-size: 4rem;
         line-height: 56px;
+    }
+
+    h1 {
+        font-size: 0.7rem;
+        letter-spacing: 0;
+    }
+
+    #sound-button {
+        width: 44px;
+        height: 44px;
+    }
+
+    .level-row {
+        gap: 4px;
     }
 
     #card-message p {
