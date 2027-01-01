@@ -6,13 +6,26 @@
     display: none !important;
 }
 
+/* Todas las medidas van en múltiplos de 8 (4 para detalles) */
+:root {
+    --brushed: url("metal.png");
+    --bolt: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><circle cx='4' cy='4' r='4' fill='%23202028'/><circle cx='4' cy='4' r='3.2' fill='%23b8b8c6'/><circle cx='3.2' cy='3' r='1.6' fill='%23f4f4ff' opacity='.7'/><path d='M2 5.4L6 2.6' stroke='%23303038' stroke-width='.9'/></svg>");
+    --steel: linear-gradient(160deg, #e6e6f0, #8b8b9a 16%, #c6c6d4 30%, #5c5c6a 48%, #a4a4b4 62%, #43434f 80%, #9a9aaa);
+}
+
+.icon {
+    width: 24px;
+    height: 24px;
+    flex: none;
+}
+
 /* Espacio */
 body {
     position: relative;
     margin: 0;
     min-height: 100vh;
     min-height: 100dvh;
-    padding: 12px;
+    padding: 16px;
     display: flex;
     justify-content: center;
     align-items: center;
@@ -36,7 +49,7 @@ body {
     align-self: center;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
+    gap: 8px;
 }
 
 /* Cajas con marco de metal */
@@ -45,11 +58,12 @@ body {
     flex-direction: column;
     align-items: center;
     gap: 4px;
-    padding: 10px 8px;
-    background: #000;
-    border: 6px solid;
-    border-color: #b9b9b9 #6b6b6b #5a5a5a #a6a6a6;
-    box-shadow: inset 0 0 0 2px #333;
+    padding: 8px;
+    --face: linear-gradient(#000, #0b0b14);
+    background: var(--face) padding-box, var(--brushed) border-box, var(--steel) border-box;
+    border: 8px solid transparent;
+    border-radius: 8px;
+    box-shadow: inset 0 0 0 2px #15151c, inset 0 4px 8px #000, 0 0 0 1px #15151c, 0 8px 16px #00000080;
 }
 
 .art,
@@ -60,7 +74,7 @@ body {
 
 .art-drawing {
     width: calc(100% + 16px);
-    margin: -10px -8px 8px;
+    margin: -8px -8px 8px;
 }
 
 .art-ufo {
@@ -98,9 +112,9 @@ h1 {
 
 #level {
     display: inline-block;
-    min-width: 38px;
+    min-width: 40px;
     margin-left: 4px;
-    padding: 2px 6px;
+    padding: 4px 8px;
     font-size: 1.5rem;
     text-align: center;
     vertical-align: middle;
@@ -108,9 +122,12 @@ h1 {
 }
 
 #sound-button {
-    width: 44px;
-    height: 44px;
-    font-size: 1.1rem;
+    display: grid;
+    place-items: center;
+    width: 48px;
+    height: 48px;
+    padding: 0;
+    color: #d9ccff;
     background: #26263a;
     border: 2px solid #6b6b6b;
     border-radius: 50%;
@@ -139,8 +156,8 @@ h1 {
 
 /* El objetivo es lo más brillante de la pantalla */
 .target-box {
-    background: radial-gradient(circle, #fff27a, #ffdf00 45%, #f2a900);
-    box-shadow: 0 0 26px #ffdf00b3;
+    --face: radial-gradient(circle, #fff27a, #ffdf00 45%, #f2a900);
+    box-shadow: inset 0 0 0 2px #7a5400, 0 0 0 1px #15151c, 0 0 24px #ffdf00b3;
     overflow: hidden;
 }
 
@@ -165,7 +182,7 @@ h1 {
 }
 
 #status {
-    min-height: 74px;
+    min-height: 72px;
     justify-content: center;
     font-size: 1.2rem;
     text-align: center;
@@ -175,20 +192,85 @@ h1 {
 .window {
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    height: clamp(340px, 100dvh - 40px, 940px);
-    padding: 12px;
-    background: linear-gradient(145deg, #a9a9b5, #55555f 30%, #3b3b45 70%, #7d7d88);
-    border-radius: 30px;
+    position: relative;
+    gap: 8px;
+    height: clamp(336px, 100dvh - 32px, 936px);
+    padding: 16px;
+    background:
+        var(--bolt) 24px 4px / 8px 8px no-repeat,
+        var(--bolt) calc(100% - 24px) 4px / 8px 8px no-repeat,
+        var(--bolt) 4px 50% / 8px 8px no-repeat,
+        var(--bolt) calc(100% - 4px) 50% / 8px 8px no-repeat,
+        radial-gradient(ellipse 60% 120px at 50% 100%, var(--reflection, #7c5be099), transparent),
+        var(--brushed),
+        var(--steel);
+    border-radius: 32px;
+    box-shadow:
+        inset 0 2px 1px #ffffffcc,
+        inset 2px 0 1px #ffffff66,
+        inset 0 -3px 2px #000000b3,
+        inset -2px 0 2px #00000080,
+        0 0 0 1px #15151c,
+        0 16px 32px #000000b3;
+}
+
+/* Brillos del marco: cada uno es una capa que solo se mueve, sin repintar el metal */
+.shine {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    border-radius: inherit;
+    pointer-events: none;
+}
+
+#frame-light,
+#frame-ufo {
+    position: absolute;
+    top: 0;
+    left: 0;
+    will-change: transform;
+}
+
+#frame-light {
+    width: 480px;
+    height: 480px;
+    margin: -240px;
+    background: radial-gradient(circle closest-side, #ffffffd9, #ffffff40 40%, transparent);
+    transform: translate(160px, 0);
+}
+
+#frame-ufo {
+    width: 240px;
+    height: 144px;
+    margin: -72px -120px;
+    background: radial-gradient(closest-side, #b6ff7ad9, transparent);
+}
+
+/* El marco también refleja la alarma */
+.window:has(#game-area.danger) {
+    --reflection: #ff2a1fe6;
+}
+
+/* Reflejo del vidrio */
+#game-area::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    background: linear-gradient(115deg, #ffffff1f 0 12%, transparent 12% 16%, #ffffff12 16% 20%, transparent 20%);
+    box-shadow: inset 0 0 0 1px #ffffff26, inset 0 8px 16px #000000b3;
+    border-radius: inherit;
+    pointer-events: none;
 }
 
 #game-area {
     position: relative;
     flex: 1;
     background: #070920;
-    border: 3px solid #17171f;
-    border-radius: 20px;
+    border: 4px solid #0c0c12;
+    border-radius: 16px;
     overflow: hidden;
+    box-shadow: 0 1px 0 1px #ffffff59, 0 0 0 2px #00000080;
 }
 
 #game-area.wrong {
@@ -330,23 +412,46 @@ h1 {
 #ufo {
     position: absolute;
     top: 4px;
-    left: 50%;
+    left: 0;
     width: 84px;
     margin-left: -42px;
     z-index: 1;
     pointer-events: none;
-    transition: left 0.15s ease-out;
+    will-change: transform;
+}
+
+@media (min-width: 681px) {
+    #game-area #ufo {
+        width: 104px;
+        margin-left: -52px;
+    }
+
+    #game-area #balls {
+        top: 56px;
+    }
+}
+
+/* Celular acostado: planetas más chicos para que no se encimen */
+@media (min-width: 681px) and (max-height: 480px) {
+    #game-area .ball {
+        --size: 40px;
+        font-size: 1.05rem;
+    }
+
+    #game-area .message {
+        gap: 8px;
+    }
 }
 
 /* Con combo el ovni crece y brilla más */
 #game-area[data-combo="2"] #ufo {
-    width: 98px;
-    margin-left: -49px;
+    width: 112px;
+    margin-left: -56px;
 }
 
 #game-area[data-combo="3"] #ufo {
-    width: 112px;
-    margin-left: -56px;
+    width: 120px;
+    margin-left: -60px;
 }
 
 #game-area[data-combo="2"] #ufo svg {
@@ -355,21 +460,6 @@ h1 {
 
 #game-area[data-combo="3"] #ufo svg {
     filter: drop-shadow(0 0 12px #ff4f9a) drop-shadow(0 0 22px #ff4f9a);
-}
-
-/* Reloj congelado */
-#game-area.frozen::after {
-    animation: none;
-    opacity: 0.6;
-    box-shadow: inset 0 0 60px 12px #8fe6ff;
-}
-
-#game-area.frozen ~ #time-bar-container #time-bar {
-    background: #8fe6ff;
-}
-
-.cold {
-    color: #b8f2ff;
 }
 
 #ufo svg {
@@ -400,10 +490,44 @@ h1 {
 
 /* La luz que siempre tiene encendida */
 #suction {
-    height: 130px;
+    height: 128px;
+    transform-origin: 50% 0;
     background: linear-gradient(#b6ff7a, #7be04a80);
     -webkit-mask-image: linear-gradient(#000b, transparent);
     mask-image: linear-gradient(#000b, transparent);
+    transition: opacity 0.15s;
+}
+
+/* Cuando busca algo, la luz llega pareja hasta el mouse */
+.aiming #suction {
+    -webkit-mask-image: linear-gradient(#000c, #0006);
+    mask-image: linear-gradient(#000c, #0006);
+}
+
+.catching #suction,
+.catching #spot {
+    opacity: 0;
+}
+
+/* Mancha de luz en el punto al que apunta */
+#spot {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 1;
+    width: 120px;
+    height: 48px;
+    margin: -24px -60px;
+    background: radial-gradient(closest-side, #eaffd0b3, #b6ff7a66 50%, transparent);
+    border-radius: 50%;
+    opacity: 0;
+    pointer-events: none;
+    will-change: transform;
+    transition: opacity 0.15s;
+}
+
+.aiming:not(.catching) #spot {
+    opacity: 1;
 }
 
 /* La luz fuerte de cuando atrapa */
@@ -420,10 +544,11 @@ h1 {
 /* Tiempo, como energía de la nave */
 #time-bar-container {
     position: relative;
-    height: 18px;
+    height: 16px;
     background: #0a0a12;
-    border: 2px solid #17171f;
-    border-radius: 9px;
+    border: 2px solid #0c0c12;
+    border-radius: 8px;
+    box-shadow: 0 1px 0 1px #ffffff59;
     overflow: hidden;
 }
 
@@ -431,7 +556,7 @@ h1 {
     content: "";
     position: absolute;
     inset: 0;
-    background: repeating-linear-gradient(90deg, transparent 0 14px, #0a0a12 14px 17px);
+    background: repeating-linear-gradient(90deg, transparent 0 13px, #0a0a12 13px 16px);
 }
 
 #time-bar {
@@ -669,9 +794,10 @@ h1 {
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
-    gap: 14px;
-    padding: 20px;
+    justify-content: safe center;
+    gap: 16px;
+    padding: 16px;
+    overflow-y: auto;
     background: #05050fe0;
     text-align: center;
 }
@@ -703,42 +829,266 @@ h1 {
     margin-left: 12px;
 }
 
+/* Resumen: primero el puntaje, luego los datos y al final las acciones */
+#game-over-message {
+    gap: 24px;
+}
+
+#game-over-message h2 {
+    font-size: 1.25rem;
+    letter-spacing: 1px;
+}
+
+.final,
+.summary,
+#game-controls {
+    width: 100%;
+    max-width: 400px;
+}
+
+.final {
+    display: grid;
+    justify-items: center;
+    gap: 8px;
+}
+
 #final-score {
-    font-size: 4rem;
-    line-height: 1;
-    font-weight: bold;
+    font-family: "Arial Black", Arial, sans-serif;
+    font-size: 6rem;
+    line-height: 80px;
+    font-weight: 900;
+    color: #ffdf00;
+    text-shadow: 0 0 32px #ffdf0080;
 }
 
 #record-message {
-    color: #ffdf00;
+    font-size: 0.875rem;
+    line-height: 24px;
+    color: #c9c9d2;
+}
+
+#record-message.new {
+    padding: 0 16px;
     font-weight: bold;
+    color: #180022;
+    background: #ffdf00;
+    border-radius: 12px;
+}
+
+.summary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    margin: 0;
+    background: #ffffff40;
+    border: 1px solid #ffffff40;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.summary div {
+    display: grid;
+    gap: 8px;
+    padding: 16px 8px;
+    background: #0d0d1c;
+}
+
+.summary dt {
+    font-size: 0.75rem;
+    line-height: 16px;
+    color: #c9c9d2;
+}
+
+.summary dd {
+    margin: 0;
+    font-size: 1.5rem;
+    line-height: 24px;
+    font-weight: bold;
+    font-variant-numeric: tabular-nums;
+}
+
+/* Pantalla de mejoras */
+#upgrades-message {
+    gap: 16px;
+}
+
+.upgrades-header,
+#upgrades-list,
+#upgrades-message .actions {
+    width: 100%;
+    max-width: 400px;
+}
+
+.upgrades-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.bank {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 1.5rem;
+    color: #ffdf00;
+}
+
+#upgrades-list {
+    display: grid;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    text-align: left;
+}
+
+#upgrades-list li {
+    display: grid;
+    grid-template-columns: 32px 1fr auto 80px;
+    align-items: center;
+    gap: 16px;
+    min-height: 72px;
+    padding: 8px 16px;
+    background: #0d0d1c;
+    border: 1px solid #ffffff40;
+    border-radius: 8px;
+}
+
+#upgrades-list li > .icon {
+    width: 32px;
+    height: 32px;
+    color: #b9a2ff;
+}
+
+#upgrades-list b,
+#upgrades-list small {
+    display: block;
+    line-height: 24px;
+}
+
+#upgrades-list small {
+    font-size: 0.8125rem;
+    line-height: 16px;
+    color: #c9c9d2;
+}
+
+.complete {
+    display: block !important;
+    text-align: center;
+    line-height: 56px;
+}
+
+.upgrades-note {
+    font-size: 0.875rem;
+    color: #c9c9d2;
+}
+
+#shuffle-upgrades {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+}
+
+#shuffle-upgrades .icon {
+    width: 16px;
+    height: 16px;
+    color: #ffdf00;
+}
+
+#shuffle-upgrades:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+
+.steps {
+    display: flex;
+    gap: 4px;
+}
+
+.steps i {
+    width: 8px;
+    height: 16px;
+    background: #ffffff2e;
+    border-radius: 2px;
+}
+
+.steps .owned {
+    background: #5dff5d;
+}
+
+.buy {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 48px;
+    padding: 0 8px;
+    font: bold 1rem Arial, sans-serif;
+    color: #180022;
+    background: #ffdf00;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+.buy .icon {
+    width: 16px;
+    height: 16px;
+}
+
+.buy:disabled {
+    color: #c9c9d2;
+    background: #2a2a3c;
+    cursor: default;
+}
+
+.upgrades-button {
+    position: relative;
+}
+
+/* Punto cuando ya alcanza para comprar algo */
+.upgrades-button.available::after {
+    content: "";
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    width: 16px;
+    height: 16px;
+    background: #ffdf00;
+    border: 2px solid #180022;
+    border-radius: 50%;
 }
 
 /* Botones */
-#game-controls {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 12px;
+.actions {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+}
+
+#restart-button {
+    grid-column: 1 / -1;
 }
 
 .main-button,
-#share-button {
-    min-width: 130px;
+.second-button {
+    min-width: 136px;
     min-height: 48px;
-    padding: 12px 24px;
+    padding: 8px 24px;
     font-family: inherit;
     font-size: 1.1rem;
     font-weight: bold;
     color: white;
     background: linear-gradient(#7c5be0, #4a2f9c);
     border: 2px solid #b9a2ff;
-    border-radius: 10px;
+    border-radius: 8px;
     cursor: pointer;
     touch-action: manipulation;
 }
 
-#share-button {
+.second-button {
     background: transparent;
     border-color: #ffffff80;
 }
@@ -757,69 +1107,28 @@ h1 {
         background: #6a4bc8;
     }
 
-    #share-button:hover,
+    .second-button:hover,
     #sound-button:hover {
         background: #ffffff40;
     }
 }
 
 /* Bola sin número y lo que deja cuando se cae todo */
-/* Planetas especiales */
-.special {
-    font-size: 1.5rem;
-}
-
-.gold {
-    --surface: linear-gradient(#fff3a8, #ffcf2e 40%, #e89a00);
-    --glow: #ffdf00;
-}
-
-.ice {
-    --surface: linear-gradient(#fff, #a8ecff 45%, #4fb8e8);
-    --glow: #a8f0ff;
-}
-
-.gold,
-.ice {
-    box-shadow: 0 0 26px 6px var(--glow);
-}
-
-.hole {
-    z-index: 3;
-    box-shadow: 0 0 24px 8px #a040ff99;
-    animation:
-        wander 5s ease-in-out infinite,
-        appear 0.3s ease-out backwards;
-}
-
-.hole::before {
-    background: conic-gradient(#ff8a1f, #7a1fd0, #ffdf9a, #c02fa0, #ff8a1f);
-    box-shadow: none;
-    animation: whirl 1.2s linear infinite;
-}
-
-.hole::after {
-    inset: 20%;
-    border-radius: 50%;
-    background: #000;
-    box-shadow: 0 0 8px 3px #000;
-}
-
 /* Franja de cielo abajo cuando a los lados no caben estrellas */
 @media (max-width: 1100px) {
     body {
-        padding-bottom: 92px;
+        padding-bottom: 96px;
     }
 
     .window {
-        height: clamp(340px, 100dvh - 112px, 940px);
+        height: clamp(336px, 100dvh - 112px, 936px);
     }
 }
 
 /* Pantallas bajitas: el tablero se aprieta para que quepa todo */
 @media (min-width: 681px) and (max-height: 720px) {
     .cabinet .art-drawing {
-        height: 125px;
+        height: 120px;
     }
 
     .cabinet #target-number {
@@ -831,7 +1140,7 @@ h1 {
     }
 
     .panel {
-        gap: 6px;
+        gap: 4px;
     }
 }
 
@@ -1028,7 +1337,7 @@ h1 {
     }
 
     body {
-        padding: 8px 8px 92px;
+        padding: 8px 8px 96px;
         align-items: stretch;
     }
 
@@ -1042,12 +1351,12 @@ h1 {
     .panel {
         grid-column: 1;
         grid-template-columns: 1.3fr 1fr 1fr;
-        gap: 6px;
+        gap: 8px;
     }
 
     .box {
-        padding: 5px 6px;
-        border-width: 3px;
+        padding: 4px;
+        border-width: 4px;
     }
 
     .art {
@@ -1109,10 +1418,9 @@ h1 {
     .window {
         grid-row: 2;
         height: auto;
-        min-height: 340px;
-        padding: 7px;
-        gap: 6px;
-        border-radius: 20px;
+        min-height: 336px;
+        padding: 12px;
+        border-radius: 24px;
     }
 
     .base {
@@ -1120,7 +1428,7 @@ h1 {
     }
 
     #game-area {
-        border-radius: 14px;
+        border-radius: 12px;
     }
 
     .ball {
@@ -1135,23 +1443,38 @@ h1 {
         font-size: 1.05rem;
     }
 
-    .message {
-        gap: 10px;
-        padding: 10px;
-    }
-
-    .message h2 {
-        font-size: 1.4rem;
-    }
-
-    #game-controls {
+    .message,
+    #game-over-message {
         gap: 8px;
+        padding: 8px;
+    }
+
+    #final-score {
+        font-size: 4rem;
+        line-height: 56px;
+    }
+
+    #upgrades-list li {
+        grid-template-columns: 24px 1fr auto 64px;
+        gap: 8px;
+        min-height: 56px;
+        padding: 4px 8px;
+    }
+
+    #upgrades-list li > .icon {
+        width: 24px;
+        height: 24px;
+    }
+
+    .summary div {
+        gap: 0;
+        padding: 8px 4px;
     }
 
     .main-button,
-    #share-button {
+    .second-button {
         min-width: 0;
-        padding: 10px 12px;
+        padding: 8px 12px;
         font-size: 1rem;
     }
 }
@@ -1162,16 +1485,6 @@ h1 {
 
 @keyframes appear {
     from { scale: 0; }
-}
-
-@keyframes whirl {
-    to { transform: rotate(-360deg); }
-}
-
-@keyframes wander {
-    25% { translate: 22px -16px; }
-    50% { translate: -8px -26px; }
-    75% { translate: -24px 10px; }
 }
 
 @keyframes spin {
