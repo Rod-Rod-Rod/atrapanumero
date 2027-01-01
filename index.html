@@ -11,13 +11,13 @@
   <meta property="og:url" content="https://rod-rod-rod.github.io/atrapanumero/">
   <meta property="og:title" content="Atrapa el número">
   <meta property="og:description" content="Encuentra y toca el número correcto antes de que se acabe el tiempo.">
-  <meta property="og:image" content="https://rod-rod-rod.github.io/atrapanumero/vista.jpg?v=2">
+  <meta property="og:image" content="https://rod-rod-rod.github.io/atrapanumero/vista.jpg?v=17">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Atrapa el número, un juego en el espacio">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='20' fill='%236a35b5'/><path d='M14 26q18 8 36 0M14 38q18 8 36 0' stroke='%23a57ae8' stroke-width='4' fill='none'/><path d='M12 30C-8 48 20 48 38 38S66 14 52 22' stroke='%23ffdf00' stroke-width='5' fill='none'/></svg>">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=17">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -77,6 +77,24 @@
       <path d="M73 56Q120 72 167 56" fill="none" stroke="#a4a9c6" stroke-width="5.5" stroke-linecap="round"/>
       <path d="M76 55.500Q120 70 150 60" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>
     </symbol>
+    <linearGradient id="claw-metal" x2="1" y2="1">
+      <stop offset="0" stop-color="#c9c4ff"/><stop offset=".3" stop-color="#6a62a8"/><stop offset="1" stop-color="#1c1840"/>
+    </linearGradient>
+    <radialGradient id="claw-gem" cx=".4" cy=".35" r=".7">
+      <stop offset="0" stop-color="#f4ffe0"/><stop offset=".4" stop-color="#b6ff7a"/><stop offset="1" stop-color="#2f8f3a"/>
+    </radialGradient>
+    <symbol id="claw" viewBox="0 0 96 96">
+      <path d="M4 92C0 40 0 4 36 2C60 1 78 2 94 5C72 8 54 10 42 18C50 20 58 22 64 26C48 24 36 27 30 33C26 40 25 50 27 62C22 56 20 50 19 43C11 56 9 74 4 92z" fill="url(#claw-metal)" stroke="#0b0a1c" stroke-width="2" stroke-linejoin="round"/>
+      <path d="M6 66C5 32 10 8 38 5C54 4 66 4 76 5" fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="1.5" stroke-linecap="round"/>
+      <circle cx="23" cy="23" r="9" fill="#0b0a1c"/><circle cx="23" cy="23" r="6.5" fill="url(#claw-gem)"/>
+    </symbol>
+    <symbol id="runes" viewBox="0 0 176 24">
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="1.5"/><path d="M36 4v16M36 12c8 0 12-4 12-8M36 12c6 0 9 3 9 8"/>
+        <path d="M60 20L68 4l8 16M68 12v8"/><path d="M88 6a8 8 0 1 0 12 10M96 4h6v6"/><path d="M114 4h12l-12 16h12M120 12h6"/>
+        <path d="M138 20V8a5 5 0 0 1 10 0v4a5 5 0 0 1-8 4"/><path d="M162 4v6l-4 4 4 6M170 4v6l4 4-4 6"/>
+      </g>
+    </symbol>
     <symbol id="icon-planet" viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.5" fill="currentColor"/><path d="M6.3 14.5C2 17.5 1 19.5 2.5 20.5c2 1.5 8-1.5 12.5-5s8-8.5 6.5-10.5C20.300 3.600 18 4.700 15.800 6.200" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
     <symbol id="icon-tank" viewBox="0 0 24 24"><circle cx="12" cy="13" r="8" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M12 9v4l3 2M9 2h6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></symbol>
     <symbol id="icon-beam" viewBox="0 0 24 24"><path d="M9 3h6l6 18H3z" fill="currentColor" fill-opacity=".45"/><path d="M12 18V8M8 12l4-4 4 4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
@@ -91,43 +109,21 @@
   </svg>
 
   <div id="space" class="space" aria-hidden="true">
-    <div class="nebula"></div><div class="dust"></div>
-    <svg class="far-planet" viewBox="160 230 280 200">
-      <defs>
-        <radialGradient id="giant" cx=".3" cy=".3" r=".85">
-          <stop offset="0" stop-color="#ffd9a8"/>
-          <stop offset=".4" stop-color="#d9738a"/>
-          <stop offset="1" stop-color="#2a1050"/>
-        </radialGradient>
-        <radialGradient id="galaxy">
-          <stop offset="0" stop-color="#fff"/>
-          <stop offset=".25" stop-color="#c9b8ff" stop-opacity=".7"/>
-          <stop offset="1" stop-color="#6a4bff" stop-opacity="0"/>
-        </radialGradient>
-      </defs>
-      <g opacity=".45" transform="rotate(14 300 330)">
-        <circle cx="300" cy="330" r="72" fill="url(#giant)"/>
-        <path d="M232 306q68 20 136 0M229 338q71 22 142 0M244 370q56 14 112 0" fill="none" stroke="#fff" stroke-opacity=".2" stroke-width="8"/>
-      </g>
-    </svg>
-    <svg class="far-galaxy" viewBox="20 180 150 60">
-      <ellipse cx="95" cy="210" rx="70" ry="22" fill="url(#galaxy)"/>
-      <path d="M40 214q30 -26 60 -8M150 206q-30 26 -60 8" fill="none" stroke="#d9ccff" stroke-opacity=".5" stroke-width="3"/>
-    </svg>
+    <div class="dust"></div>
     <div class="comet"></div>
     <div class="comet second"></div>
   </div>
 
   <div class="cabinet">
+    <div class="shine" aria-hidden="true"><div id="frame-light"></div><div id="frame-ufo"></div></div>
+    <svg class="claw" aria-hidden="true"><use href="#claw"/></svg>
+    <svg class="claw" aria-hidden="true"><use href="#claw"/></svg>
+    <svg class="claw" aria-hidden="true"><use href="#claw"/></svg>
+    <svg class="claw" aria-hidden="true"><use href="#claw"/></svg>
     <aside class="panel">
       <header class="box art">
         <svg class="art-drawing" viewBox="0 0 240 150" preserveAspectRatio="xMidYMin slice" aria-hidden="true">
           <defs>
-            <linearGradient id="art-sky" x2="0" y2="1">
-              <stop offset="0" stop-color="#120a35"/>
-              <stop offset=".6" stop-color="#5a2a9e"/>
-              <stop offset="1" stop-color="#d9508a"/>
-            </linearGradient>
             <radialGradient id="art-saturn" cx=".35" cy=".3" r=".8">
               <stop offset="0" stop-color="#ffe3a0"/>
               <stop offset=".5" stop-color="#e8903a"/>
@@ -142,26 +138,15 @@
               <stop offset="0" stop-color="#d8ff9c" stop-opacity=".95"/>
               <stop offset="1" stop-color="#9cf06a" stop-opacity=".15"/>
             </linearGradient>
-            <linearGradient id="art-metal" x2="0" y2="1">
-              <stop offset="0" stop-color="#fff"/>
-              <stop offset=".5" stop-color="#a9a9bb"/>
-              <stop offset="1" stop-color="#4d4d60"/>
-            </linearGradient>
           </defs>
-          <path d="M0 0h240v150H0z" fill="url(#art-sky)"/>
+          <image href="texturas/espacio.webp" x="-30" y="-20" width="304" height="190" preserveAspectRatio="xMidYMid slice"/>
           <g transform="translate(-6 8) rotate(-18 48 52)">
             <path d="M14 52a34 9 0 0 1 68 0" fill="none" stroke="#ffd9a8" stroke-width="5"/>
             <circle cx="48" cy="52" r="21" fill="url(#art-saturn)"/>
             <path d="M28 46q20 6 40 0M28 59q20 6 40 0" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3"/>
             <path d="M14 52a34 9 0 0 0 68 0" fill="none" stroke="#ffe9c8" stroke-width="5"/>
           </g>
-          <path d="M0 150v-20q120 -34 240 0v20z" fill="#2a1766"/>
-          <path d="M0 130q120 -34 240 0" fill="none" stroke="#b9a2ff" stroke-width="2"/>
-          <g fill="#1b0e48">
-            <ellipse cx="52" cy="134" rx="18" ry="4"/>
-            <ellipse cx="205" cy="138" rx="15" ry="4"/>
-          </g>
-          <path d="M144 72h32l28 50q-44 -9 -88 0z" fill="url(#art-beam)"/>
+          <path d="M144 72h32l28 50a44 8 0 0 1 -88 0z" fill="url(#art-beam)"/>
           <g transform="translate(6 7)"><g class="art-catch">
             <circle cx="154" cy="92" r="17" fill="url(#art-earth)"/>
             <path d="M140 86q7 -8 14 -3t-2 9q-8 3 -12 -6M158 100q6 -6 11 -2q-3 8 -10 8z" fill="#4fc46e"/>
@@ -191,38 +176,20 @@
         <span id="best-score" class="led">0</span>
       </div>
       <div id="status" class="box led">Esperando despegue</div>
+      <div class="controls" aria-hidden="true">
+        <svg class="runes" viewBox="0 0 176 24"><use href="#runes"/></svg>
+        <div id="level-lights"><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
     </aside>
 
     <main class="window">
-      <div class="shine" aria-hidden="true"><div id="frame-light"></div><div id="frame-ufo"></div></div>
       <div id="game-area">
-        <div id="inner-space" class="space"><div class="nebula"></div></div>
-        <svg class="moon" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
-          <defs>
-            <linearGradient id="ground" x2="0" y2="1">
-              <stop offset="0" stop-color="#6a58b8"/>
-              <stop offset="1" stop-color="#1d1650"/>
-            </linearGradient>
-          </defs>
-          <path d="M0 120V62Q200 -14 400 62V120z" fill="url(#ground)"/>
-          <path d="M0 62Q200 -14 400 62" fill="none" stroke="#b9a2ff" stroke-width="2"/>
-          <g fill="#2c2270">
-            <ellipse cx="92" cy="72" rx="30" ry="9"/>
-            <ellipse cx="210" cy="52" rx="20" ry="6"/>
-            <ellipse cx="300" cy="82" rx="38" ry="11"/>
-            <ellipse cx="180" cy="98" rx="26" ry="8"/>
-          </g>
+        <div id="inner-space" class="space"></div>
+        <svg class="radar" viewBox="0 0 200 200" aria-hidden="true">
+          <circle cx="100" cy="100" r="98"/><circle cx="100" cy="100" r="64"/><circle cx="100" cy="100" r="30"/>
+          <path d="M100 0v16M100 184v16M0 100h16M184 100h16M100 92v16M92 100h16"/>
+          <path d="M31 31l8 8M169 31l-8 8M31 169l8-8M169 169l-8-8"/>
         </svg>
-
-        <svg class="base" viewBox="0 0 120 70" aria-hidden="true">
-          <path d="M88 58V14" stroke="#c9c9d2" stroke-width="3"/>
-          <path d="M76 12a14 14 0 0 0 26 8z" fill="#c9c9d2"/>
-          <circle class="light" cx="90" cy="8" r="3.5" fill="#ff5a4d"/>
-          <path d="M10 62a32 32 0 0 1 64 0z" fill="#8fd3ff" fill-opacity=".45" stroke="#d6f0ff" stroke-width="2"/>
-          <path d="M28 62V44h10v18M44 62V36h12v26" fill="#ffdf00" fill-opacity=".85"/>
-          <rect x="4" y="60" width="98" height="9" rx="4" fill="#8d8d96"/>
-        </svg>
-
         <div id="spot" aria-hidden="true"></div>
         <div id="ufo" aria-hidden="true">
           <div id="suction" class="beam"></div>
@@ -302,6 +269,6 @@
 
   <div id="feedback" role="status"></div>
 
-  <script src="script.js?v=16"></script>
+  <script src="script.js?v=17"></script>
 </body>
 </html>

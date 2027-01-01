@@ -39,7 +39,8 @@ const hourMessage = document.getElementById("hour-message");
 const cardMessage = document.getElementById("card-message");
 const outerStars = document.getElementById("outer-stars");
 const space = document.getElementById("space");
-const innerSpace = document.getElementById("inner-space");
+const levelLights = document.querySelectorAll("#level-lights i");
+const cockpit = document.querySelector(".window");
 const comboDisplay = document.getElementById("combo");
 const comboBar = document.getElementById("combo-bar");
 const feedback = document.getElementById("feedback");
@@ -310,17 +311,6 @@ function seededRandom(seed) {
   };
 }
 
-// El fondo de la ventana es el mismo de afuera: mismo tamaño y mismo lugar
-function alignSpace() {
-  const sky = space.getBoundingClientRect();
-  const area = gameArea.getBoundingClientRect();
-  innerSpace.style.inset = "auto";
-  innerSpace.style.left = `${sky.left - area.left - gameArea.clientLeft}px`;
-  innerSpace.style.top = `${sky.top - area.top - gameArea.clientTop}px`;
-  innerSpace.style.width = `${sky.width}px`;
-  innerSpace.style.height = `${sky.height}px`;
-}
-
 // Polvo de estrellas chiquitas, regado al azar
 function paintDust() {
   const random = seededRandom(skySeed + 1);
@@ -344,11 +334,10 @@ function paintDust() {
 }
 
 function placeStars() {
-  alignSpace();
   paintDust();
   const random = seededRandom(skySeed);
   const sky = outerStars.getBoundingClientRect();
-  const boxes = [...document.querySelectorAll(".box, .window")].map((box) => box.getBoundingClientRect());
+  const boxes = [...document.querySelectorAll(".cabinet")].map((box) => box.getBoundingClientRect());
   const isIn = (x, y, box, margin) =>
     x > box.left - margin && x < box.right + margin && y > box.top - margin && y < box.bottom + margin;
 
@@ -480,6 +469,7 @@ function checkBall(ball, number) {
     const comboUp = multiplier > lastMultiplier;
     score += multiplier;
     catches++;
+    updateLevelLights();
     timeLeft = Math.min(timeLeft + getTimeBonus(), getMaxTime());
     scoreDisplay.textContent = score;
 
@@ -602,6 +592,11 @@ function absorbEffect(x, withSparks) {
 }
 
 // Salto al hiperespacio cuando se sube de nivel
+// Luces del tablero: una por cada planeta atrapado en el nivel
+function updateLevelLights() {
+  levelLights.forEach((light, i) => light.classList.toggle("on", i < catches % CATCHES_PER_LEVEL));
+}
+
 function levelUpEffect() {
   const x = gameArea.clientWidth / 2;
   const y = gameArea.clientHeight / 2;
@@ -898,6 +893,7 @@ function startGame() {
   score = 0;
   level = 1;
   catches = 0;
+  updateLevelLights();
   bestCombo = 0;
   mistakes = 0;
   resetCombo();
@@ -1038,10 +1034,10 @@ function moveUfo(now) {
   const tilt = reducedMotion.matches ? 0 : Math.min(Math.max((target - before) * 0.08, -16), 16);
   ufo.style.transform = `translateX(${ufoX}px)`;
   ufo.lastElementChild.style.transform = `rotate(${tilt}deg)`;
-  frameUfo.style.transform = `translateX(${gameArea.offsetLeft + ufoX}px)`;
+  frameUfo.style.transform = `translateX(${cockpit.offsetLeft + gameArea.offsetLeft + gameArea.clientLeft + ufoX}px)`;
   suction.style.height = `${length}px`;
   suction.style.transform = `rotate(${angle}rad)`;
-  if (aiming) spot.style.transform = `translate(${aim.x}px, ${Math.max(aim.y, center + 48)}px)`;
+  if (aiming) spot.style.transform = `translate(${aim.x}px, ${Math.max(aim.y, center + 48)}px) rotate(${angle}rad)`;
   gameArea.classList.toggle("aiming", aiming);
   gameArea.classList.toggle("catching", catching);
 }
@@ -1053,7 +1049,7 @@ updateSoundButton();
 // En celular la barra del navegador cambia el alto al deslizar: las estrellas solo se mueven si cambia el ancho
 let lastWidth = innerWidth;
 addEventListener("resize", () => {
-  if (innerWidth === lastWidth) return alignSpace();
+  if (innerWidth === lastWidth) return;
   lastWidth = innerWidth;
   placeStars();
 });

@@ -8,9 +8,8 @@
 
 /* Todas las medidas van en múltiplos de 8 (4 para detalles) */
 :root {
-    --brushed: url("metal.png");
-    --bolt: url("data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'><circle cx='4' cy='4' r='4' fill='%23202028'/><circle cx='4' cy='4' r='3.2' fill='%23b8b8c6'/><circle cx='3.2' cy='3' r='1.6' fill='%23f4f4ff' opacity='.7'/><path d='M2 5.4L6 2.6' stroke='%23303038' stroke-width='.9'/></svg>");
-    --steel: linear-gradient(160deg, #e6e6f0, #8b8b9a 16%, #c6c6d4 30%, #5c5c6a 48%, #a4a4b4 62%, #43434f 80%, #9a9aaa);
+    --metal: url("texturas/metal.webp");
+    --glow-line: #7dffb0;
 }
 
 .icon {
@@ -34,36 +33,131 @@ body {
     background: #070920;
 }
 
-/* Ventana a la izquierda y tablero a la derecha */
+/* Todo es una sola pieza: el tablero del ovni, con la pantalla y los módulos hundidos en el metal */
 .cabinet {
+    position: relative;
     width: 100%;
-    max-width: 960px;
+    max-width: 992px;
     display: grid;
     grid-template-columns: 1fr 280px;
     gap: 24px;
+    padding: 24px;
+    background:
+        radial-gradient(ellipse 50% 160px at 34% 100%, var(--reflection, #7c5be066), transparent),
+        linear-gradient(165deg, #ffffff38, transparent 22%, #00000059 60%, #000000a6),
+        var(--metal) 0 0 / 256px;
+    border-radius: 56px 40px 56px 40px;
+    box-shadow:
+        inset 0 2px 1px #e4deffb3,
+        inset 2px 0 1px #e4deff59,
+        inset 0 -4px 4px #000000cc,
+        inset -3px 0 3px #00000099,
+        0 0 0 2px #0b0a1c,
+        0 0 48px #7dffb026,
+        0 24px 48px #000000cc;
+}
+
+.panel,
+.window {
+    position: relative;
 }
 
 .panel {
     grid-column: 2;
     grid-row: 1;
-    align-self: center;
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 8px;
+    grid-template-rows: auto 1fr auto auto auto;
+    gap: 16px;
 }
 
-/* Cajas con marco de metal */
+/* Garras de las esquinas */
+.claw {
+    position: absolute;
+    width: 72px;
+    height: 72px;
+    top: -4px;
+    left: -4px;
+    z-index: 1;
+    pointer-events: none;
+}
+
+.claw:nth-of-type(2) {
+    left: auto;
+    right: -4px;
+    transform: scaleX(-1);
+}
+
+.claw:nth-of-type(3) {
+    top: auto;
+    bottom: -4px;
+    transform: scaleY(-1);
+}
+
+.claw:nth-of-type(4) {
+    top: auto;
+    left: auto;
+    right: -4px;
+    bottom: -4px;
+    transform: scale(-1);
+}
+
+/* Módulos hundidos en el metal, con una línea de energía alrededor */
+.box,
+.window {
+    box-shadow:
+        0 0 0 2px #0b0a1c,
+        0 0 0 3px color-mix(in srgb, var(--glow-line) 55%, transparent),
+        0 0 12px 2px color-mix(in srgb, var(--glow-line) 30%, transparent),
+        0 4px 1px 2px #d8d0ff59,
+        0 -3px 4px 3px #000000b3;
+}
+
 .box {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 4px;
     padding: 8px;
-    --face: linear-gradient(#000, #0b0b14);
-    background: var(--face) padding-box, var(--brushed) border-box, var(--steel) border-box;
-    border: 8px solid transparent;
-    border-radius: 8px;
-    box-shadow: inset 0 0 0 2px #15151c, inset 0 4px 8px #000, 0 0 0 1px #15151c, 0 8px 16px #00000080;
+    background: linear-gradient(#05050f, #0d0c20);
+    border-radius: 16px 8px;
+}
+
+/* Abajo: símbolos de la nave y las luces del nivel */
+.controls {
+    grid-column: 1 / -1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 32px 0 8px;
+    height: 32px;
+}
+
+.runes {
+    flex: 1;
+    min-width: 0;
+    height: 16px;
+    color: var(--glow-line);
+    opacity: 0.75;
+}
+
+#level-lights {
+    display: flex;
+    gap: 8px;
+}
+
+#level-lights i {
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #5a5688, #14122c 70%);
+    box-shadow: 0 0 0 2px #0b0a1c, 0 2px 0 2px #d8d0ff40;
+}
+
+#level-lights .on {
+    background: radial-gradient(circle at 35% 30%, #fff, #b6ff7a 45%, #3aa33a);
+    box-shadow: 0 0 0 2px #0b0a1c, 0 0 12px 2px #b6ff7aa6;
 }
 
 .art,
@@ -75,6 +169,7 @@ body {
 .art-drawing {
     width: calc(100% + 16px);
     margin: -8px -8px 8px;
+    border-radius: 16px 8px 0 0;
 }
 
 .art-ufo {
@@ -156,8 +251,9 @@ h1 {
 
 /* El objetivo es lo más brillante de la pantalla */
 .target-box {
-    --face: radial-gradient(circle, #fff27a, #ffdf00 45%, #f2a900);
-    box-shadow: inset 0 0 0 2px #7a5400, 0 0 0 1px #15151c, 0 0 24px #ffdf00b3;
+    background: radial-gradient(circle, #fff27a, #ffdf00 45%, #f2a900);
+    justify-content: center;
+    --glow-line: #ffdf00;
     overflow: hidden;
 }
 
@@ -188,30 +284,15 @@ h1 {
     text-align: center;
 }
 
-/* Ventana de la nave */
+/* Pantalla de la nave */
 .window {
     display: flex;
     flex-direction: column;
-    position: relative;
     gap: 8px;
-    height: clamp(336px, 100dvh - 32px, 936px);
-    padding: 16px;
-    background:
-        var(--bolt) 24px 4px / 8px 8px no-repeat,
-        var(--bolt) calc(100% - 24px) 4px / 8px 8px no-repeat,
-        var(--bolt) 4px 50% / 8px 8px no-repeat,
-        var(--bolt) calc(100% - 4px) 50% / 8px 8px no-repeat,
-        radial-gradient(ellipse 60% 120px at 50% 100%, var(--reflection, #7c5be099), transparent),
-        var(--brushed),
-        var(--steel);
-    border-radius: 32px;
-    box-shadow:
-        inset 0 2px 1px #ffffffcc,
-        inset 2px 0 1px #ffffff66,
-        inset 0 -3px 2px #000000b3,
-        inset -2px 0 2px #00000080,
-        0 0 0 1px #15151c,
-        0 16px 32px #000000b3;
+    height: clamp(336px, 100dvh - 80px, 936px);
+    padding: 8px;
+    background: #0b0a1c;
+    border-radius: 40px 24px;
 }
 
 /* Brillos del marco: cada uno es una capa que solo se mueve, sin repintar el metal */
@@ -247,8 +328,9 @@ h1 {
 }
 
 /* El marco también refleja la alarma */
-.window:has(#game-area.danger) {
-    --reflection: #ff2a1fe6;
+.cabinet:has(#game-area.danger) {
+    --reflection: #ff2a1fb3;
+    --glow-line: #ff5a4d;
 }
 
 /* Reflejo del vidrio */
@@ -257,32 +339,33 @@ h1 {
     position: absolute;
     inset: 0;
     z-index: 5;
-    background: linear-gradient(115deg, #ffffff1f 0 12%, transparent 12% 16%, #ffffff12 16% 20%, transparent 20%);
-    box-shadow: inset 0 0 0 1px #ffffff26, inset 0 8px 16px #000000b3;
+    /* Líneas de pantalla y un brillo suave de vidrio curvo */
+    background:
+        repeating-linear-gradient(#00000026 0 1px, transparent 1px 4px),
+        radial-gradient(ellipse 90% 40% at 30% -8%, #c9d8ff29, transparent);
+    box-shadow: inset 0 0 0 1px #7dffb040, inset 0 0 48px 8px #000000b3;
     border-radius: inherit;
     pointer-events: none;
 }
 
 #game-area {
+    --ufo: 84px;
     position: relative;
     flex: 1;
     background: #070920;
-    border: 4px solid #0c0c12;
-    border-radius: 16px;
+    border-radius: 32px 16px;
     overflow: hidden;
-    box-shadow: 0 1px 0 1px #ffffff59, 0 0 0 2px #00000080;
 }
 
 #game-area.wrong {
     animation: shake 0.3s;
 }
 
-/* Un solo espacio: el de afuera y el de la ventana son el mismo, alineados */
 .space {
     position: absolute;
     inset: 0;
     overflow: hidden;
-    background-color: #070920;
+    background: #070920 url("texturas/espacio.webp") center / cover;
     pointer-events: none;
 }
 
@@ -290,65 +373,30 @@ h1 {
     z-index: -1;
 }
 
-/* Adentro, el mismo fondo pero limpio y más oscuro */
+/* Lo que ve la nave: otra galaxia, limpia y que cambia de color en cada nivel */
 #inner-space {
-    opacity: 0.55;
+    background-image: url("texturas/pantalla.webp");
+    filter: hue-rotate(var(--hue, 0deg));
 }
 
-/* Nebulosa: cambia de color en cada nivel */
-.nebula {
+/* Marcas de radar */
+.radar {
     position: absolute;
-    inset: -15%;
-    background:
-        radial-gradient(ellipse at 20% 28%, #c23aa6a0, transparent 26%),
-        radial-gradient(ellipse at 45% 22%, #c23aa68c, transparent 24%),
-        radial-gradient(ellipse at 62% 48%, #12a5bf96, transparent 26%),
-        radial-gradient(ellipse at 84% 30%, #f0683a59, transparent 24%),
-        radial-gradient(ellipse at 24% 78%, #12a5bf80, transparent 28%),
-        radial-gradient(ellipse at 44% 75%, #5a3ff0a6, transparent 32%),
-        radial-gradient(ellipse at 82% 74%, #5a3ff0a6, transparent 32%);
-    filter: hue-rotate(var(--hue, 0deg));
-    transition: filter 1.2s;
-    animation: drift 18s ease-in-out infinite alternate;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    padding: 24px;
+    fill: none;
+    stroke: var(--glow-line);
+    stroke-width: 0.5;
+    opacity: 0.16;
+    pointer-events: none;
 }
 
 .dust {
     position: absolute;
     inset: 0;
     background-size: 100% 100%;
-}
-
-.far-planet,
-.far-galaxy {
-    display: none;
-    position: absolute;
-}
-
-@media (min-width: 1100px) {
-    .far-planet,
-    .far-galaxy {
-        display: block;
-    }
-
-    .far-planet {
-        left: -40px;
-        bottom: 4%;
-        width: 340px;
-    }
-
-    .far-galaxy {
-        right: 3%;
-        top: 22%;
-        width: 210px;
-        rotate: 24deg;
-    }
-}
-
-.sky {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
 }
 
 /* Estrellas fugaces */
@@ -386,44 +434,21 @@ h1 {
     animation: alarm 0.6s ease-in-out infinite alternate;
 }
 
-.moon {
-    position: absolute;
-    left: 0;
-    bottom: 0;
-    width: 100%;
-    height: 17%;
-    filter: hue-rotate(var(--hue, 0deg));
-    transition: filter 1.2s;
-}
-
-.base {
-    position: absolute;
-    left: 9%;
-    bottom: 9.8%;
-    width: 78px;
-    rotate: -7deg;
-}
-
-.base .light {
-    animation: twinkle 0.8s infinite alternate;
-}
-
 /* Ovni */
 #ufo {
     position: absolute;
     top: 4px;
     left: 0;
-    width: 84px;
-    margin-left: -42px;
+    width: var(--ufo);
+    margin-left: calc(var(--ufo) / -2);
     z-index: 1;
     pointer-events: none;
     will-change: transform;
 }
 
 @media (min-width: 681px) {
-    #game-area #ufo {
-        width: 104px;
-        margin-left: -52px;
+    #game-area {
+        --ufo: 104px;
     }
 
     #game-area #balls {
@@ -441,17 +466,19 @@ h1 {
     #game-area .message {
         gap: 8px;
     }
+
+    .panel .art-drawing {
+        display: none;
+    }
 }
 
 /* Con combo el ovni crece y brilla más */
-#game-area[data-combo="2"] #ufo {
-    width: 112px;
-    margin-left: -56px;
+#game-area[data-combo="2"] {
+    --ufo: 112px;
 }
 
-#game-area[data-combo="3"] #ufo {
-    width: 120px;
-    margin-left: -60px;
+#game-area[data-combo="3"] {
+    --ufo: 120px;
 }
 
 #game-area[data-combo="2"] #ufo svg {
@@ -515,10 +542,11 @@ h1 {
     top: 0;
     left: 0;
     z-index: 1;
-    width: 120px;
-    height: 48px;
-    margin: -24px -60px;
-    background: radial-gradient(closest-side, #eaffd0b3, #b6ff7a66 50%, transparent);
+    --wide: calc(var(--ufo) * 1.4);
+    width: var(--wide);
+    height: 40px;
+    margin: -20px calc(var(--wide) / -2);
+    background: radial-gradient(closest-side, #eaffd0b3, #b6ff7a66 60%, #b6ff7a80 92%, #eaffd0cc);
     border-radius: 50%;
     opacity: 0;
     pointer-events: none;
@@ -546,9 +574,9 @@ h1 {
     position: relative;
     height: 16px;
     background: #0a0a12;
-    border: 2px solid #0c0c12;
+    margin: 0 16px;
     border-radius: 8px;
-    box-shadow: 0 1px 0 1px #ffffff59;
+    box-shadow: 0 0 0 1px #7dffb040;
     overflow: hidden;
 }
 
@@ -686,47 +714,32 @@ h1 {
 
 /* Superficies de los planetas: se repiten a lo ancho para que giren sin corte */
 .planet-1 {
-    --surface:
-        radial-gradient(circle at 25% 35%, #7a1a05 0 7%, transparent 8%),
-        radial-gradient(circle at 60% 70%, #8f2208 0 10%, transparent 11%),
-        radial-gradient(circle at 80% 25%, #f08a50 0 6%, transparent 7%),
-        linear-gradient(#e0622c, #c2300f 45%, #a82408);
+    --surface: url("texturas/planeta-1.webp");
     --glow: #ff6a3d99;
 }
 
 .planet-2 {
-    --surface:
-        radial-gradient(ellipse at 22% 40%, #2f9c5c 0 13%, transparent 14%),
-        radial-gradient(ellipse at 34% 62%, #237a48 0 10%, transparent 11%),
-        radial-gradient(ellipse at 72% 55%, #2f9c5c 0 15%, transparent 16%),
-        linear-gradient(#e8f6ff 0 9%, #2f7fd6 10%, #174a9e 90%, #e8f6ff 91%);
+    --surface: url("texturas/planeta-2.webp");
     --glow: #4da3ff99;
 }
 
 .planet-3 {
-    --surface: linear-gradient(#a57ae8 0 16%, #6a35b5 16% 34%, #8a55d6 34% 44%, #5a2a9e 44% 68%, #7a45c6 68% 82%, #4a2088 82%);
+    --surface: url("texturas/planeta-3.webp");
     --glow: #b07cff99;
 }
 
 .planet-4 {
-    --surface:
-        radial-gradient(circle at 30% 30%, #0f4a28 0 8%, transparent 9%),
-        radial-gradient(circle at 75% 65%, #55c47e 0 9%, transparent 10%),
-        radial-gradient(circle at 50% 80%, #0f4a28 0 6%, transparent 7%),
-        linear-gradient(#3aa866, #1b7a45 50%, #146036);
+    --surface: url("texturas/planeta-4.webp");
     --glow: #4fe08a99;
 }
 
 .planet-5 {
-    --surface: linear-gradient(#e0ad4a 0 14%, #b87812 14% 32%, #cf9430 32% 40%, #935606 40% 66%, #b87812 66% 84%, #7a4604 84%);
+    --surface: url("texturas/planeta-5.webp");
     --glow: #ffc04a99;
 }
 
 .planet-6 {
-    --surface:
-        radial-gradient(ellipse at 30% 62%, #f0a0cc 0 9%, transparent 10%),
-        radial-gradient(ellipse at 78% 35%, #7a1448 0 8%, transparent 9%),
-        linear-gradient(#cf4a90 0 22%, #a82468 22% 48%, #bd3078 48% 70%, #8f1a56 70%);
+    --surface: url("texturas/planeta-6.webp");
     --glow: #ff6ab899;
 }
 
@@ -743,7 +756,8 @@ h1 {
     border-radius: 50%;
     background: var(--surface);
     background-size: calc(var(--size) * 2) 100%;
-    box-shadow: inset -9px -9px 14px #000000b3, inset 4px 4px 9px #ffffff80;
+    /* Lado de noche y el borde de atmósfera */
+    box-shadow: inset -10px -10px 16px #000000d9, inset 3px 3px 6px #ffffff66;
     rotate: -14deg;
     animation: spin 8s linear var(--delay, 0s) infinite;
 }
@@ -798,7 +812,7 @@ h1 {
     gap: 16px;
     padding: 16px;
     overflow-y: auto;
-    background: #05050fe0;
+    background: #05050fb8;
     text-align: center;
 }
 
@@ -1115,20 +1129,20 @@ h1 {
 
 /* Bola sin número y lo que deja cuando se cae todo */
 /* Franja de cielo abajo cuando a los lados no caben estrellas */
-@media (max-width: 1100px) {
+@media (max-width: 1180px) {
     body {
         padding-bottom: 96px;
     }
 
     .window {
-        height: clamp(336px, 100dvh - 112px, 936px);
+        height: clamp(336px, 100dvh - 160px, 936px);
     }
 }
 
 /* Pantallas bajitas: el tablero se aprieta para que quepa todo */
 @media (min-width: 681px) and (max-height: 720px) {
     .cabinet .art-drawing {
-        height: 120px;
+        height: 136px;
     }
 
     .cabinet #target-number {
@@ -1140,7 +1154,11 @@ h1 {
     }
 
     .panel {
-        gap: 4px;
+        gap: 12px;
+    }
+
+    .controls {
+        display: none;
     }
 }
 
@@ -1345,18 +1363,20 @@ h1 {
         max-width: 480px;
         grid-template-columns: 1fr;
         grid-template-rows: auto 1fr;
-        gap: 8px;
+        gap: 12px;
+        padding: 12px;
+        border-radius: 32px 24px;
     }
 
     .panel {
         grid-column: 1;
         grid-template-columns: 1.3fr 1fr 1fr;
-        gap: 8px;
+        grid-template-rows: none;
+        gap: 12px;
     }
 
     .box {
         padding: 4px;
-        border-width: 4px;
     }
 
     .art {
@@ -1419,16 +1439,22 @@ h1 {
         grid-row: 2;
         height: auto;
         min-height: 336px;
-        padding: 12px;
-        border-radius: 24px;
-    }
-
-    .base {
-        width: 60px;
+        padding: 4px;
+        gap: 4px;
+        border-radius: 24px 16px;
     }
 
     #game-area {
-        border-radius: 12px;
+        border-radius: 20px 12px;
+    }
+
+    .controls {
+        display: none;
+    }
+
+    .claw {
+        width: 48px;
+        height: 48px;
     }
 
     .ball {
@@ -1493,14 +1519,6 @@ h1 {
 
 @keyframes hover {
     50% { translate: 0 3px; rotate: 3deg; }
-}
-
-@keyframes twinkle {
-    from { opacity: 0.15; transform: scale(0.6); }
-}
-
-@keyframes drift {
-    to { transform: translate(5%, 4%) scale(1.1); }
 }
 
 @keyframes comet {
