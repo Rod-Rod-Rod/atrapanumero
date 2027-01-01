@@ -11,13 +11,13 @@
   <meta property="og:url" content="https://rod-rod-rod.github.io/atrapanumero/">
   <meta property="og:title" content="Atrapa el número">
   <meta property="og:description" content="Encuentra y toca el número correcto antes de que se acabe el tiempo.">
-  <meta property="og:image" content="https://rod-rod-rod.github.io/atrapanumero/vista.jpg?v=19">
+  <meta property="og:image" content="https://rod-rod-rod.github.io/atrapanumero/vista.jpg?v=20">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Atrapa el número, un juego en el espacio">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='20' fill='%236a35b5'/><path d='M14 26q18 8 36 0M14 38q18 8 36 0' stroke='%23a57ae8' stroke-width='4' fill='none'/><path d='M12 30C-8 48 20 48 38 38S66 14 52 22' stroke='%23ffdf00' stroke-width='5' fill='none'/></svg>">
-  <link rel="stylesheet" href="styles.css?v=19">
+  <link rel="stylesheet" href="styles.css?v=20">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -244,14 +244,18 @@
           </div>
         </section>
 
+        <div id="alien-alert" aria-hidden="true" hidden>
+          <svg class="alert-sign" viewBox="0 0 120 108">
+            <path d="M60 6L115 102H5z"/><path d="M36 74q24-26 48 0q-24 26-48 0z"/><circle cx="60" cy="74" r="7"/><path d="M60 36v12"/>
+          </svg>
+          <svg id="alert-line" viewBox="-2 -2 180 24"></svg>
+          <svg class="runes" viewBox="0 0 176 24"><use href="#runes"/></svg>
+        </div>
         <canvas id="rune-rain" aria-hidden="true" hidden></canvas>
         <dialog id="card-message" class="secret" aria-label="Encontraste una carta">
           <img src="carta.png" alt="Carta con una ruleta, un ojo en el centro y filas de cuadros rojos y blancos" width="600" height="840">
           <p id="card-text"></p>
-          <div class="card-actions">
-            <button id="copy-card" class="main-button" type="button">Copiar carta</button>
-            <button id="close-card" type="button">Cerrar</button>
-          </div>
+          <button id="copy-card" class="main-button" type="button">Copiar carta</button>
         </dialog>
       </div>
 
@@ -272,6 +276,6 @@
 
   <div id="feedback" role="status"></div>
 
-  <script src="script.js?v=19"></script>
+  <script src="script.js?v=20"></script>
 </body>
 </html>

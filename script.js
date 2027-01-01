@@ -45,6 +45,9 @@ const hourMessage = document.getElementById("hour-message");
 const cardMessage = document.getElementById("card-message");
 const runeRain = document.getElementById("rune-rain");
 const cabinet = document.querySelector(".cabinet");
+const alienAlert = document.getElementById("alien-alert");
+const cardText = document.getElementById("card-text");
+const copyButton = document.getElementById("copy-card");
 let isHacked = false;
 const outerStars = document.getElementById("outer-stars");
 const space = document.getElementById("space");
@@ -434,45 +437,59 @@ function flash(star, power) {
 }
 
 // Copiar la carta como imagen, para pegarla en el conversor. Solo cuando la persona lo pide
+let copyFailed = false;
+
 async function copyCard() {
-  let copied = true;
+  // Si el navegador no dejó copiar, el botón solo cierra para que nadie se quede atrapado
+  if (copyFailed) return cardMessage.close();
   try {
     const card = fetch("carta.png").then((response) => response.blob());
     await navigator.clipboard.write([new ClipboardItem({ "image/png": card })]);
   } catch (err) {
-    copied = false;
+    copyFailed = true;
+    cardText.textContent = "Tu navegador no dejó copiarla. Guárdala con una captura.";
+    copyButton.textContent = "Seguir";
+    return;
   }
-  document.getElementById("card-text").textContent = copied
-    ? "Copiada. No se lee con los ojos."
-    : "Tu navegador no dejó copiarla. Inténtalo otra vez.";
+  cardMessage.close();
+  showShareFeedback("Carta copiada");
 }
 
 async function takeCard() {
   if (isHacked) return;
   isHacked = true;
   if (playing) endGame();
-  document.getElementById("card-text").textContent = "No se lee con los ojos.";
   if (Number(readStorage("circunferencia-ruta")) < 3) writeStorage("circunferencia-ruta", 3);
+  copyFailed = false;
+  cardText.textContent = "No se lee con los ojos.";
+  copyButton.textContent = "Copiar carta";
 
-  // La carta sale en la pantalla del ovni, como si alguien la hackeara
+  // Primero falla la pantalla y la nave avisa en su idioma
   const lastStatus = statusDisplay.textContent;
   const messages = document.querySelectorAll("#game-area .message");
   messages.forEach((message) => (message.inert = true));
-  cabinet.classList.add("hacked");
-  statusDisplay.textContent = "Señal intervenida";
   gameArea.scrollIntoView({ block: "nearest" });
-  playSound([196, 185, 208, 175, 196, 165, 220, 131]);
+  cabinet.classList.add("hacked");
+  statusDisplay.innerHTML = '<svg class="runes" viewBox="0 0 176 24" role="img" aria-label="Alerta"><use href="#runes"/></svg>';
+  const stopAlert = showAlienAlert();
+  playSound([659, 659, 440, 440, 659, 659, 440, 440, 659, 659, 440, 440]);
+  await wait(1900);
+
+  // Luego los símbolos toman la pantalla
+  stopAlert();
+  statusDisplay.textContent = "Señal intervenida";
   const stopRain = startRuneRain();
-  if (!reducedMotion.matches) await wait(2200);
+  playSound([196, 185, 208, 175, 196, 165, 220, 131]);
+  await wait(1600);
 
   playSound([523, 392, 523]);
-  runeRain.classList.add("behind");
   cardMessage.show();
-  cardMessage.addEventListener("close", () => {
-    stopRain();
+  cardMessage.addEventListener("close", async () => {
     cabinet.classList.remove("hacked");
-    messages.forEach((message) => (message.inert = false));
     statusDisplay.textContent = lastStatus;
+    await runeRain.animate({ opacity: [1, 0] }, 400).finished;
+    stopRain();
+    messages.forEach((message) => (message.inert = false));
     isHacked = false;
   }, { once: true });
 }
@@ -480,6 +497,29 @@ async function takeCard() {
 addEventListener("keydown", (event) => {
   if (event.key === "Escape" && cardMessage.open) cardMessage.close();
 });
+
+copyButton.addEventListener("click", copyCard);
+
+// Alerta de la nave: un renglón de símbolos que no deja de cambiar
+function showAlienAlert() {
+  const line = document.getElementById("alert-line");
+  line.innerHTML = Array.from({ length: 7 }, (_, i) => `<path transform="translate(${i * 26})" d="${RUNES[i]}"/>`).join("");
+  alienAlert.hidden = false;
+  const timer = setInterval(() => {
+    line.children[getRandomNumber(0, 6)].setAttribute("d", RUNES[getRandomNumber(0, RUNES.length - 1)]);
+  }, reducedMotion.matches ? 400 : 80);
+
+  if (!reducedMotion.matches) {
+    gameArea.animate({
+      transform: ["none", "translateX(-12px) skewX(4deg)", "translateX(8px)", "translateX(-4px) skewX(-3deg)", "none"],
+      filter: ["none", "saturate(3) hue-rotate(60deg)", "contrast(1.8)", "saturate(2)", "none"]
+    }, { duration: 500, easing: "steps(5)" });
+  }
+  return () => {
+    clearInterval(timer);
+    alienAlert.hidden = true;
+  };
+}
 
 // Lluvia de símbolos de la nave, los mismos que están grabados en el tablero
 const RUNES = [
@@ -493,6 +533,22 @@ const RUNES = [
 ];
 const RUNE_SIZE = 20;
 
+// Cada símbolo se dibuja una sola vez por color y luego solo se copia
+function drawRuneSprites(color, scale) {
+  return RUNES.map((path) => {
+    const sprite = document.createElement("canvas");
+    sprite.width = sprite.height = RUNE_SIZE * scale;
+    const context = sprite.getContext("2d");
+    context.scale(scale * 0.8, scale * 0.8);
+    context.translate(2, 2);
+    context.lineWidth = 2;
+    context.lineCap = context.lineJoin = "round";
+    context.strokeStyle = color;
+    context.stroke(new Path2D(path));
+    return sprite;
+  });
+}
+
 function startRuneRain() {
   const scale = Math.min(devicePixelRatio, 2);
   const width = gameArea.clientWidth;
@@ -502,52 +558,52 @@ function startRuneRain() {
   runeRain.height = height * scale;
   runeRain.hidden = false;
   context.scale(scale, scale);
-  context.lineWidth = 2;
-  context.lineCap = context.lineJoin = "round";
 
-  const runes = RUNES.map((path) => new Path2D(path));
+  const trail = drawRuneSprites("#e02c3e", scale);
+  const head = drawRuneSprites("#ffd9db", scale);
+  const randomRune = () => getRandomNumber(0, RUNES.length - 1);
   const rows = Math.ceil(height / RUNE_SIZE);
-  const columns = Array.from({ length: Math.ceil(width / RUNE_SIZE) }, () => ({ row: -getRandomNumber(0, rows), rune: runes[0] }));
+  const newDrop = (row) => ({ row, speed: 8 + Math.random() * 14, length: getRandomNumber(8, 22) });
+  // Dos gotas por columna para que nunca se vacíe
+  const columns = Array.from({ length: Math.ceil(width / RUNE_SIZE) }, () => ({
+    runes: Array.from({ length: rows }, randomRune),
+    drops: [newDrop(-Math.random() * rows), newDrop(-rows - Math.random() * rows)]
+  }));
+  // Con animaciones reducidas cae despacio
+  const pace = reducedMotion.matches ? 0.25 : 1;
 
-  const draw = (rune, column, row, color) => {
-    context.save();
-    context.translate(column * RUNE_SIZE, row * RUNE_SIZE);
-    context.scale(0.8, 0.8);
-    context.strokeStyle = color;
-    context.stroke(rune);
-    context.restore();
-  };
+  let frame;
+  let last = performance.now();
+  const draw = (now) => {
+    frame = requestAnimationFrame(draw);
+    const seconds = Math.min((now - last) / 1000, 0.1);
+    if (seconds < 0.03) return;
+    last = now;
+    context.clearRect(0, 0, width, height);
 
-  const step = () => {
-    // Lo viejo se va apagando sin tapar la galaxia
-    context.globalCompositeOperation = "destination-out";
-    context.fillStyle = "#0000001c";
-    context.fillRect(0, 0, width, height);
-    context.globalCompositeOperation = "source-over";
-    columns.forEach((column, i) => {
-      context.clearRect(i * RUNE_SIZE, column.row * RUNE_SIZE, RUNE_SIZE, RUNE_SIZE);
-      draw(column.rune, i, column.row, "#d8283a");
-      column.row++;
-      column.rune = runes[getRandomNumber(0, runes.length - 1)];
-      draw(column.rune, i, column.row, "#ffc9cc");
-      if (column.row > rows) column.row = -getRandomNumber(0, 12);
+    columns.forEach(({ runes, drops }, i) => {
+      // Los símbolos cambian solos mientras caen
+      if (Math.random() < 0.5 * pace) runes[getRandomNumber(0, rows - 1)] = randomRune();
+      drops.forEach((drop, n) => {
+        drop.row += drop.speed * seconds * pace;
+        const bottom = Math.floor(drop.row);
+        for (let d = 0; d < drop.length; d++) {
+          const row = bottom - d;
+          if (row < 0 || row >= rows) continue;
+          context.globalAlpha = 1 - d / drop.length;
+          context.drawImage((d ? trail : head)[runes[row]], i * RUNE_SIZE, row * RUNE_SIZE, RUNE_SIZE, RUNE_SIZE);
+        }
+        if (bottom - drop.length > rows) drops[n] = newDrop(-Math.random() * rows * 0.5);
+      });
     });
   };
+  frame = requestAnimationFrame(draw);
 
-  let timer;
-  if (reducedMotion.matches) {
-    for (let i = 0; i < rows * 2; i++) step();
-  } else {
-    timer = setInterval(step, 50);
-  }
   return () => {
-    clearInterval(timer);
+    cancelAnimationFrame(frame);
     runeRain.hidden = true;
-    runeRain.classList.remove("behind");
   };
 }
-
-document.getElementById("copy-card").addEventListener("click", copyCard);
 
 // Hacer que el objetivo salte cuando cambia
 function highlightTarget() {
@@ -1021,7 +1077,6 @@ function startGame() {
 
 startButton.addEventListener("click", startGame);
 document.getElementById("look-button").addEventListener("click", () => hourMessage.close());
-document.getElementById("close-card").addEventListener("click", () => cardMessage.close());
 restartButton.addEventListener("click", startGame);
 
 soundButton.addEventListener("click", () => {
