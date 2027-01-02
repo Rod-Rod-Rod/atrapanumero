@@ -49,6 +49,14 @@ const alienAlert = document.getElementById("alien-alert");
 const cardText = document.getElementById("card-text");
 const copyButton = document.getElementById("copy-card");
 let isHacked = false;
+// El mensaje del tablero se recuerda por su nombre para poder traducirlo
+let status = { key: "waiting" };
+
+function setStatus(key, values) {
+  status = { key, values };
+  statusDisplay.textContent = t(key, values);
+}
+
 const outerStars = document.getElementById("outer-stars");
 const space = document.getElementById("space");
 const levelLights = document.querySelectorAll("#level-lights i");
@@ -194,12 +202,12 @@ function createBalls() {
     const ball = document.createElement("button");
     ball.type = "button";
     ball.className = "ball white-ball";
-    ball.setAttribute("aria-label", "Bola sin número");
+    ball.setAttribute("aria-label", t("whiteBallLabel"));
     ball.style.setProperty("--x", position.x / width);
     ball.style.setProperty("--y", position.y / height);
     ball.addEventListener("click", dropEverything);
     ballsContainer.appendChild(ball);
-    statusDisplay.textContent = "¿Y esa bola?";
+    setStatus("whiteBall");
   }
 }
 
@@ -305,7 +313,7 @@ async function dropEverything() {
     cabinet.style.visibility = "";
     ballsContainer.innerHTML = "";
     startMessage.hidden = false;
-    statusDisplay.textContent = "Algo se movió afuera";
+    setStatus("outside");
   }, { once: true });
 }
 
@@ -390,7 +398,8 @@ function addStar(point, size) {
   const star = document.createElement("button");
   star.type = "button";
   star.className = "star";
-  star.setAttribute("aria-label", "Estrella");
+  star.dataset.label = "star";
+  star.setAttribute("aria-label", t("star"));
   star.style.left = `${((point.x - box.left) / box.width) * 100}%`;
   star.style.top = `${((point.y - box.top) / box.height) * 100}%`;
   star.style.setProperty("--size", `${size}px`);
@@ -447,12 +456,12 @@ async function copyCard() {
     await navigator.clipboard.write([new ClipboardItem({ "image/png": card })]);
   } catch (err) {
     copyFailed = true;
-    cardText.textContent = "Tu navegador no dejó copiarla. Guárdala con una captura.";
-    copyButton.textContent = "Seguir";
+    cardText.textContent = t("cardFailed");
+    copyButton.textContent = t("goOn");
     return;
   }
   cardMessage.close();
-  showShareFeedback("Carta copiada");
+  showShareFeedback(t("cardCopied"));
 }
 
 async function takeCard() {
@@ -461,23 +470,23 @@ async function takeCard() {
   if (playing) endGame();
   if (Number(readStorage("circunferencia-ruta")) < 3) writeStorage("circunferencia-ruta", 3);
   copyFailed = false;
-  cardText.textContent = "No se lee con los ojos.";
-  copyButton.textContent = "Copiar carta";
+  cardText.textContent = t("cardText");
+  copyButton.textContent = t("copyCard");
 
   // Primero falla la pantalla y la nave avisa en su idioma
-  const lastStatus = statusDisplay.textContent;
+  const lastStatus = status;
   const messages = document.querySelectorAll("#game-area .message");
   messages.forEach((message) => (message.inert = true));
   gameArea.scrollIntoView({ block: "nearest" });
   cabinet.classList.add("hacked");
-  statusDisplay.innerHTML = '<svg class="runes" viewBox="0 0 176 24" role="img" aria-label="Alerta"><use href="#runes"/></svg>';
+  statusDisplay.innerHTML = '<svg class="runes" viewBox="0 0 176 24" role="img" aria-label="' + t("alert") + '"><use href="#runes"/></svg>';
   const stopAlert = showAlienAlert();
   playSound([659, 659, 440, 440, 659, 659, 440, 440, 659, 659, 440, 440]);
   await wait(1900);
 
   // Luego los símbolos toman la pantalla
   stopAlert();
-  statusDisplay.textContent = "Señal intervenida";
+  setStatus("hacked");
   const stopRain = startRuneRain();
   playSound([196, 185, 208, 175, 196, 165, 220, 131]);
   await wait(1600);
@@ -486,7 +495,7 @@ async function takeCard() {
   cardMessage.show();
   cardMessage.addEventListener("close", async () => {
     cabinet.classList.remove("hacked");
-    statusDisplay.textContent = lastStatus;
+    setStatus(lastStatus.key, lastStatus.values);
     await runeRain.animate({ opacity: [1, 0] }, 400).finished;
     stopRain();
     messages.forEach((message) => (message.inert = false));
@@ -625,7 +634,7 @@ function checkBall(ball, number) {
     comboTime = getComboTime();
     updateCombo();
     const multiplier = getMultiplier();
-    const bonus = Number(getTimeBonus().toFixed(1));
+    const bonus = formatNumber(getTimeBonus());
     const comboUp = multiplier > lastMultiplier;
     score += multiplier;
     catches++;
@@ -639,9 +648,9 @@ function checkBall(ball, number) {
     levelDisplay.textContent = level;
 
     showFloatingText(ball, multiplier > 1 ? `x${multiplier}  +${bonus} s` : `+${bonus} s`, "good");
-    statusDisplay.textContent = multiplier > 1 ? `¡Combo x${multiplier}!` : "¡Atrapado!";
-    if (levelUp && level === BIG_PENALTY_LEVEL) statusDisplay.textContent = `Fallar ya cuesta ${BIG_PENALTY - upgrades.armor} s`;
-    if (levelUp && level === MOVING_LEVEL) statusDisplay.textContent = "¡Los planetas se mueven!";
+    setStatus(multiplier > 1 ? "comboStatus" : "caught", { multiplier });
+    if (levelUp && level === BIG_PENALTY_LEVEL) setStatus("bigPenalty", { seconds: BIG_PENALTY - upgrades.armor });
+    if (levelUp && level === MOVING_LEVEL) setStatus("moving");
     catchBall(ball, !levelUp);
     if (levelUp) {
       levelUpEffect();
@@ -660,8 +669,8 @@ function checkBall(ball, number) {
       resetCombo();
     }
     destroyBall(ball);
-    showFloatingText(ball, isProtected ? "Escudo" : `−${penalty} s`, isProtected ? "good" : "bad");
-    statusDisplay.textContent = isProtected ? `Escudo usado, quedan ${shields}` : "¡Planeta destruido!";
+    showFloatingText(ball, isProtected ? t("shield") : `−${penalty} s`, isProtected ? "good" : "bad");
+    setStatus(isProtected ? "shieldUsed" : "destroyed", { shields });
     shakeGameArea();
     playSound([140, 95, 60]);
   }
@@ -762,7 +771,7 @@ function levelUpEffect() {
   const y = gameArea.clientHeight / 2;
   const banner = document.createElement("span");
   banner.className = "level-banner";
-  banner.textContent = `NIVEL ${level}`;
+  banner.textContent = `${t("level")} ${level}`;
   gameArea.appendChild(banner);
   banner.animate({
     transform: ["scale(0.3)", "scale(1)", "scale(1)", "scale(1.8)"],
@@ -881,7 +890,7 @@ function endGame() {
   finalScore.textContent = score;
 
   const isRecord = score > bestScore;
-  recordMessage.textContent = isRecord ? "Nuevo récord" : `Tu récord: ${bestScore}`;
+  recordMessage.textContent = isRecord ? t("newRecord") : t("yourRecord", { score: bestScore });
   recordMessage.classList.toggle("new", isRecord);
   document.getElementById("final-level").textContent = level;
   document.getElementById("final-catches").textContent = catches;
@@ -898,7 +907,7 @@ function endGame() {
   drawOffer();
 
   playSound(isRecord ? [523, 659, 784, 1047] : [392, 330, 262]);
-  statusDisplay.textContent = isRecord ? "¡Nuevo récord!" : "Fin de la misión";
+  setStatus(isRecord ? "newRecord" : "missionEnd");
   gameOverMessage.hidden = false;
   if (isRecord && !reducedMotion.matches) {
     addSparks(gameArea.clientWidth / 2, gameArea.clientHeight / 2, 60, gameArea.clientHeight / 2);
@@ -909,16 +918,8 @@ function endGame() {
 const UPGRADE_COSTS = [30, 80, 160];
 const OFFER_SIZE = 3;
 const SHUFFLE_COST = 10;
-const UPGRADES = {
-  tank: { name: "Tanque", effect: "+3 s al empezar" },
-  beam: { name: "Rayo", effect: "+0.2 s por acierto" },
-  combo: { name: "Racha", effect: "+0.5 s para seguirla" },
-  shield: { name: "Escudo", effect: "+1 fallo perdonado" },
-  brake: { name: "Freno", effect: "El tiempo acelera menos" },
-  armor: { name: "Blindaje", effect: "Fallar quita 1 s menos" },
-  launch: { name: "Despegue", effect: "Empiezas con +1 de racha" },
-  collector: { name: "Imán", effect: "+20% de planetas" }
-};
+// El nombre y el efecto de cada una están en idiomas.js
+const UPGRADES = ["tank", "beam", "combo", "shield", "brake", "armor", "launch", "collector"];
 const upgrades = readUpgrades();
 const upgradesMessage = document.getElementById("upgrades-message");
 const upgradesList = document.getElementById("upgrades-list");
@@ -934,7 +935,7 @@ function readUpgrades() {
   } catch (err) {
     // Si lo guardado está dañado se empieza de cero
   }
-  return Object.fromEntries(Object.keys(UPGRADES).map((key) => [
+  return Object.fromEntries(UPGRADES.map((key) => [
     key,
     Math.min(Math.max(Math.floor(Number(saved[key])) || 0, 0), UPGRADE_COSTS.length)
   ]));
@@ -959,14 +960,14 @@ function getAcceleration() {
 // La oferta se guarda para que recargar la página no la cambie
 let offer = [];
 try {
-  offer = JSON.parse(readStorage("atrapanumero-oferta")).filter((key) => key in UPGRADES);
+  offer = JSON.parse(readStorage("atrapanumero-oferta")).filter((key) => UPGRADES.includes(key));
 } catch (err) {
   // Sin oferta guardada se saca una nueva
 }
 
 // Sacar mejoras al azar, primero las que no estaban en la oferta anterior
 function drawOffer() {
-  const available = shuffle(Object.keys(UPGRADES).filter((key) => upgrades[key] < UPGRADE_COSTS.length));
+  const available = shuffle(UPGRADES.filter((key) => upgrades[key] < UPGRADE_COSTS.length));
   const fresh = available.filter((key) => !offer.includes(key));
   const repeated = available.filter((key) => offer.includes(key));
   offer = [...fresh, ...repeated].slice(0, OFFER_SIZE);
@@ -976,13 +977,14 @@ function drawOffer() {
 
 // Una fila por mejora: icono, qué hace, nivel y precio
 function showOffer() {
-  upgradesList.innerHTML = offer.length ? "" : "<li class=\"complete\">Ya tienes todas las mejoras</li>";
+  upgradesList.innerHTML = offer.length ? "" : `<li class="complete">${t("allOwned")}</li>`;
   offer.forEach(addUpgradeRow);
   updateUpgrades();
 }
 
 function addUpgradeRow(key) {
-  const { name, effect } = UPGRADES[key];
+  const name = t(key);
+  const effect = t(`${key}Effect`);
   const row = document.createElement("li");
   row.innerHTML = `
     <svg class="icon" aria-hidden="true"><use href="#icon-${key}"/></svg>
@@ -1012,12 +1014,12 @@ function updateUpgrades() {
     const owned = upgrades[row.dataset.key];
     const cost = UPGRADE_COSTS[owned];
     const button = row.querySelector("button");
-    const name = UPGRADES[row.dataset.key].name;
-    row.querySelector(".steps").setAttribute("aria-label", `Nivel ${owned} de ${UPGRADE_COSTS.length}`);
+    const name = t(row.dataset.key);
+    row.querySelector(".steps").setAttribute("aria-label", t("stepLabel", { owned, total: UPGRADE_COSTS.length }));
     row.querySelectorAll(".steps i").forEach((step, i) => step.classList.toggle("owned", i < owned));
     button.disabled = cost === undefined || bank < cost;
-    button.innerHTML = cost === undefined ? "Máx" : `<svg class="icon" aria-hidden="true"><use href="#icon-planet"/></svg>${cost}`;
-    button.setAttribute("aria-label", cost === undefined ? `${name} al máximo` : `Mejorar ${name} por ${cost} planetas`);
+    button.innerHTML = cost === undefined ? t("max") : `<svg class="icon" aria-hidden="true"><use href="#icon-planet"/></svg>${cost}`;
+    button.setAttribute("aria-label", cost === undefined ? t("maxLabel", { name }) : t("buyLabel", { name, cost }));
     if (!button.disabled) canBuy = true;
   });
   document.querySelectorAll(".upgrades-button").forEach((button) => button.classList.toggle("available", canBuy));
@@ -1035,8 +1037,6 @@ document.getElementById("close-upgrades").addEventListener("click", () => {
   previousMessage.hidden = false;
 });
 
-shuffleButton.innerHTML = `Cambiar <svg class="icon" aria-hidden="true"><use href="#icon-planet"/></svg>${SHUFFLE_COST}`;
-shuffleButton.setAttribute("aria-label", `Cambiar la oferta por ${SHUFFLE_COST} planetas`);
 shuffleButton.addEventListener("click", () => {
   if (bank < SHUFFLE_COST) return;
   bank -= SHUFFLE_COST;
@@ -1045,8 +1045,28 @@ shuffleButton.addEventListener("click", () => {
   drawOffer();
 });
 
-if (offer.length) showOffer();
-else drawOffer();
+if (!offer.length) drawOffer();
+setLanguage(language);
+
+// Cambiar de idioma: también se vuelve a escribir lo que arma el juego
+function setLanguage(code) {
+  language = code;
+  translatePage();
+  shuffleButton.innerHTML = `${t("shuffle")} <svg class="icon" aria-hidden="true"><use href="#icon-planet"/></svg>${SHUFFLE_COST}`;
+  shuffleButton.setAttribute("aria-label", t("shuffleLabel", { cost: SHUFFLE_COST }));
+  showOffer();
+  setStatus(status.key, status.values);
+  document.querySelectorAll("#languages button").forEach((button) =>
+    button.setAttribute("aria-pressed", button.dataset.language === code)
+  );
+}
+
+document.querySelectorAll("#languages button").forEach((button) => button.addEventListener("click", () => {
+  setLanguage(button.dataset.language);
+  writeStorage("atrapanumero-idioma", language);
+  // Lo elegido aquí le gana al idioma que traiga el enlace
+  if (location.search.includes("lang=")) history.replaceState(null, "", location.pathname);
+}));
 
 // Iniciar el juego
 function startGame() {
@@ -1065,7 +1085,7 @@ function startGame() {
   levelDisplay.textContent = level;
   startMessage.hidden = true;
   gameOverMessage.hidden = true;
-  statusDisplay.textContent = "Busca el objetivo";
+  setStatus("searching");
   updateSpaceColor();
   updateTimeBar();
   createBalls();
@@ -1088,23 +1108,16 @@ soundButton.addEventListener("click", () => {
 
 // Función para compartir el juego con mensaje personalizado
 shareButton.addEventListener("click", () => {
-  const gameUrl = "https://rod-rod-rod.github.io/atrapanumero/";
+  const gameUrl = `https://rod-rod-rod.github.io/atrapanumero/?lang=${language}`;
 
   // Mensajes personalizados con el puntaje y reto
-  const messages = [
-    `¡Conseguí ${score} puntos en "Atrapa el Número"! ¿Puedes superarme?`,
-    `Mi récord en "Atrapa el Número": ${score} puntos. ¡Te reto a que lo superes!`,
-    `¡${score} puntos en "Atrapa el Número"! ¿Crees que puedes hacerlo mejor?`,
-    `¡Logré ${score} puntos! ¿Tienes la velocidad para superarme en "Atrapa el Número"?`,
-    `Desafío completado: ${score} puntos en "Atrapa el Número". ¡Ahora es tu turno!`
-  ];
-  
-  const randomMessage = messages[getRandomNumber(0, messages.length - 1)];
-  const fullMessage = `${randomMessage}\n\n¡Juega aquí! ${gameUrl}`;
+  const messages = TEXTS[language].shareMessages;
+  const randomMessage = fill(messages[getRandomNumber(0, messages.length - 1)], { score });
+  const fullMessage = `${randomMessage}\n\n${t("playHere")} ${gameUrl}`;
 
   if (navigator.share) {
     navigator.share({
-      title: "Atrapa el Número - Desafío",
+      title: t("shareTitle"),
       text: randomMessage,
       url: gameUrl
     }).catch((error) => {
@@ -1120,9 +1133,9 @@ shareButton.addEventListener("click", () => {
 async function copyMessage(message) {
   try {
     await navigator.clipboard.writeText(message);
-    showShareFeedback("¡Mensaje copiado! Pégalo donde quieras para retar a tus amigos.");
+    showShareFeedback(t("messageCopied"));
   } catch (err) {
-    prompt("Copia este mensaje y compártelo para retar a tus amigos:", message);
+    prompt(t("messageFailed"), message);
   }
 }
 

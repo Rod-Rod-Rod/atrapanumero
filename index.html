@@ -18,7 +18,7 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='20' fill='%236a35b5'/><path d='M14 26q18 8 36 0M14 38q18 8 36 0' stroke='%23a57ae8' stroke-width='4' fill='none'/><path d='M12 30C-8 48 20 48 38 38S66 14 52 22' stroke='%23ffdf00' stroke-width='5' fill='none'/></svg>">
   <link rel="preload" href="letra/oxanium.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css?v=21">
+  <link rel="stylesheet" href="styles.css?v=22">
 </head>
 <body>
   <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -155,25 +155,25 @@
           </g></g>
           <use class="art-ufo" href="#ship" x="86" y="8" width="148" height="74"/>
         </svg>
-        <h1>Atrapa el <b>Número</b></h1>
+        <h1 data-html="titleHtml">Atrapa el <b>Número</b></h1>
         <div class="level-row">
-          <button id="sound-button" type="button" aria-label="Sonido" aria-pressed="true"><svg class="icon"><use href="#icon-sound"/></svg></button>
-          <span>NIVEL <b id="level" class="led">1</b></span>
+          <button id="sound-button" type="button" aria-label="Sonido" data-label="sound" aria-pressed="true"><svg class="icon"><use href="#icon-sound"/></svg></button>
+          <span><span class="level-label" data-text="level">Nivel</span> <b id="level" class="led">1</b></span>
         </div>
       </header>
 
       <div class="box target-box">
-        <span class="label">Busca el</span>
+        <span class="label" data-text="find">Busca el</span>
         <span id="target-number" class="led" aria-live="polite">–</span>
       </div>
       <div class="box score-box">
-        <span class="label">Puntaje</span>
+        <span class="label" data-text="score">Puntaje</span>
         <span id="score" class="led">0</span>
         <b id="combo" hidden></b>
         <i id="combo-bar"></i>
       </div>
       <div class="box">
-        <span class="label">Récord</span>
+        <span class="label" data-text="best">Récord</span>
         <span id="best-score" class="led">0</span>
       </div>
       <div id="status" class="box led">Esperando despegue</div>
@@ -201,46 +201,52 @@
         <div id="balls"></div>
 
         <section id="start-message" class="message">
-          <h2>¿Listo?</h2>
-          <p>Toca el planeta con el número que te piden y tu ovni lo atrapa.</p>
-          <p class="rules"><b class="good">+2.5 s</b> si aciertas <b class="bad">−5 s</b> si fallas</p>
-          <p class="tips">Acierta seguido para puntos <b>x2</b> y <b>x3</b></p>
+          <h2 data-text="ready">¿Listo?</h2>
+          <p data-text="howTo">Toca el planeta con el número que te piden y tu ovni lo atrapa.</p>
+          <p class="rules" data-html="rulesHtml"><b class="good">+2.5 s</b> si aciertas <b class="bad">−5 s</b> si fallas</p>
+          <p class="tips" data-html="tipsHtml">Acierta seguido para puntos <b>x2</b> y <b>x3</b></p>
           <div class="actions">
-            <button id="start-button" class="main-button" type="button">Jugar</button>
-            <button class="second-button upgrades-button" type="button">Mejoras</button>
+            <button id="start-button" class="main-button" type="button" data-text="play">Jugar</button>
+            <button class="second-button upgrades-button" type="button" data-text="upgrades">Mejoras</button>
           </div>
-          <p class="credit">Creado por <a href="https://rod-rod-rod.github.io/Rod-Rod-Rod/">RodDev</a></p>
+          <p class="credit" data-html="creditHtml">Creado por <a href="https://rod-rod-rod.github.io/Rod-Rod-Rod/">RodDev</a></p>
+          <div id="languages" role="group" aria-label="Idioma" data-label="language">
+            <button type="button" data-language="es" lang="es" aria-label="Español">ES</button>
+            <button type="button" data-language="en" lang="en" aria-label="English">EN</button>
+            <button type="button" data-language="fr" lang="fr" aria-label="Français">FR</button>
+            <button type="button" data-language="pt" lang="pt" aria-label="Português">PT</button>
+          </div>
         </section>
 
         <section id="game-over-message" class="message" hidden>
-          <h2>¡Juego Terminado!</h2>
+          <h2 data-text="gameOver">¡Juego Terminado!</h2>
           <div class="final">
-            <span class="label">Puntaje final</span>
+            <span class="label" data-text="finalScore">Puntaje final</span>
             <span id="final-score">0</span>
             <span id="record-message"></span>
           </div>
           <dl class="summary">
-            <div><dt>Nivel</dt><dd id="final-level">1</dd></div>
-            <div><dt>Planetas</dt><dd id="final-catches">0</dd></div>
-            <div><dt>Racha</dt><dd id="final-combo">0</dd></div>
-            <div><dt>Precisión</dt><dd id="final-accuracy">0%</dd></div>
+            <div><dt data-text="level">Nivel</dt><dd id="final-level">1</dd></div>
+            <div><dt data-text="planets">Planetas</dt><dd id="final-catches">0</dd></div>
+            <div><dt data-text="streak">Racha</dt><dd id="final-combo">0</dd></div>
+            <div><dt data-text="accuracy">Precisión</dt><dd id="final-accuracy">0%</dd></div>
           </dl>
           <div id="game-controls" class="actions">
-            <button id="restart-button" class="main-button" type="button">Reiniciar</button>
-            <button class="second-button upgrades-button" type="button">Mejoras</button>
-            <button id="share-button" class="second-button" type="button">Compartir</button>
+            <button id="restart-button" class="main-button" type="button" data-text="restart">Reiniciar</button>
+            <button class="second-button upgrades-button" type="button" data-text="upgrades">Mejoras</button>
+            <button id="share-button" class="second-button" type="button" data-text="share">Compartir</button>
           </div>
         </section>
 
         <section id="upgrades-message" class="message" hidden>
           <header class="upgrades-header">
-            <h2>Mejoras</h2>
-            <span class="bank" aria-label="Planetas para gastar"><svg class="icon" aria-hidden="true"><use href="#icon-planet"/></svg><b id="bank">0</b></span>
+            <h2 data-text="upgrades">Mejoras</h2>
+            <span class="bank" aria-label="Planetas para gastar" data-label="bank"><svg class="icon" aria-hidden="true"><use href="#icon-planet"/></svg><b id="bank">0</b></span>
           </header>
           <ul id="upgrades-list"></ul>
-          <p class="upgrades-note">La oferta cambia al azar en cada partida</p>
+          <p class="upgrades-note" data-text="offerNote">La oferta cambia al azar en cada partida</p>
           <div class="actions">
-            <button id="close-upgrades" class="main-button" type="button">Volver</button>
+            <button id="close-upgrades" class="main-button" type="button" data-text="back">Volver</button>
             <button id="shuffle-upgrades" class="second-button" type="button"></button>
           </div>
         </section>
@@ -253,8 +259,8 @@
           <svg class="runes" viewBox="0 0 176 24"><use href="#runes"/></svg>
         </div>
         <canvas id="rune-rain" aria-hidden="true" hidden></canvas>
-        <dialog id="card-message" class="secret" aria-label="Encontraste una carta">
-          <img src="carta.png" alt="Carta con una ruleta, un ojo en el centro y filas de cuadros rojos y blancos" width="600" height="840">
+        <dialog id="card-message" class="secret" aria-label="Encontraste una carta" data-label="cardLabel">
+          <img src="carta.png" draggable="false" data-alt="cardAlt" alt="Carta con una ruleta, un ojo en el centro y filas de cuadros rojos y blancos" width="600" height="840">
           <p id="card-text"></p>
           <button id="copy-card" class="main-button" type="button">Copiar carta</button>
         </dialog>
@@ -270,13 +276,14 @@
 
   <dialog id="hour-message" class="secret" aria-labelledby="hour-title">
     <h2 id="hour-title">3:14</h2>
-    <p>La bola no tenía número. Tenía una hora.</p>
-    <p>El cielo brilla de diez en diez. Hay una estrella que repite.</p>
-    <button id="look-button" class="main-button" type="button">Volver</button>
+    <p data-text="hour1">La bola no tenía número. Tenía una hora.</p>
+    <p data-text="hour2">El cielo brilla de diez en diez. Hay una estrella que repite.</p>
+    <button id="look-button" class="main-button" type="button" data-text="back">Volver</button>
   </dialog>
 
   <div id="feedback" role="status"></div>
 
-  <script src="script.js?v=21"></script>
+  <script src="idiomas.js?v=22"></script>
+  <script src="script.js?v=22"></script>
 </body>
 </html>

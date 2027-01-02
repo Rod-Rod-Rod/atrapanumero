@@ -28,6 +28,9 @@
 
 /* Espacio */
 body {
+    /* Nada se selecciona ni se arrastra: es un tablero, no un documento */
+    user-select: none;
+    -webkit-user-select: none;
     position: relative;
     margin: 0;
     min-height: 100vh;
@@ -927,6 +930,36 @@ h1 b {
     line-height: 1.4;
 }
 
+/* Idiomas */
+#languages {
+    display: flex;
+    gap: 8px;
+}
+
+#languages button {
+    min-width: 48px;
+    min-height: 40px;
+    padding: 0 8px;
+    font: 700 0.875rem "Oxanium", Arial, sans-serif;
+    color: #c9c9d2;
+    background: #0d0c20;
+    border: 1px solid #ffffff40;
+    border-radius: 8px 4px;
+    cursor: pointer;
+    touch-action: manipulation;
+}
+
+#languages [aria-pressed="true"] {
+    color: #0b0a1c;
+    background: var(--glow-line);
+    border-color: var(--glow-line);
+}
+
+.level-label,
+.level-banner {
+    text-transform: uppercase;
+}
+
 .credit {
     font-size: 0.875rem;
 }
@@ -1507,6 +1540,7 @@ h1 b {
 }
 
 #card-message img {
+    -webkit-user-drag: none;
     flex: 0 1 400px;
     min-height: 176px;
     max-width: 100%;
@@ -1715,6 +1749,23 @@ h1 b {
 
     .level-row {
         gap: 4px;
+    }
+
+    .message h2 {
+        font-size: 1.5rem;
+        line-height: 24px;
+    }
+
+    #start-message p {
+        font-size: 0.875rem;
+    }
+
+    .credit a {
+        padding: 0;
+    }
+
+    .rules b:last-child {
+        margin-left: 4px;
     }
 
     #card-message p {
